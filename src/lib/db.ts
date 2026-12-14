@@ -7,6 +7,28 @@ const IS_VERCEL = process.env.VERCEL === '1';
 const DATA_DIR = IS_VERCEL ? '/tmp/hotel-amas-data' : path.join(process.cwd(), 'data');
 const DB_PATH = path.join(DATA_DIR, 'hotel-amas-db.json');
 
+const REDIS_KEY = 'hotel-amas:db:v1';
+
+function getRedisConfig(): { url: string; token: string } | null {
+  const url = (
+    process.env.KV_REST_API_URL ||
+    process.env.UPSTASH_REDIS_REST_URL ||
+    process.env.STORAGE_KV_REST_API_URL ||
+    process.env.STORAGE_REST_API_URL ||
+    ''
+  ).replace(/\/+$/, '');
+
+  const token =
+    process.env.KV_REST_API_TOKEN ||
+    process.env.UPSTASH_REDIS_REST_TOKEN ||
+    process.env.STORAGE_KV_REST_API_TOKEN ||
+    process.env.STORAGE_REST_API_TOKEN ||
+    '';
+
+  if (!url || !token) return null;
+  return { url, token };
+}
+
 let memoryFallback: HotelAmasDB | null = null;
 let writeQueue: Promise<unknown> = Promise.resolve();
 
@@ -23,7 +45,60 @@ function hydrateDb(parsed: Partial<HotelAmasDB>): HotelAmasDB {
   };
 }
 
+async function redisGet(cfg: { url: string; token: string }): Promise<HotelAmasDB | null> {
+  const res = await fetch(cfg.url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${cfg.token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(['GET', REDIS_KEY]),
+    cache: 'no-store',
+  });
+  if (!res.ok) {
+    throw new Error(`Upstash Redis GET failed (${res.status})`);
+  }
+  const data = (await res.json()) as { result?: string | null };
+  if (!data.result) return null;
+  const parsed = typeof data.result === 'string' ? JSON.parse(data.result) : data.result;
+  return hydrateDb(parsed as Partial<HotelAmasDB>);
+}
+
+async function redisSet(cfg: { url: string; token: string }, db: HotelAmasDB): Promise<void> {
+  const res = await fetch(cfg.url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${cfg.token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(['SET', REDIS_KEY, JSON.stringify(db)]),
+    cache: 'no-store',
+  });
+  if (!res.ok) {
+    throw new Error(`Upstash Redis SET failed (${res.status})`);
+  }
+}
+
 async function ensureDbFile(): Promise<HotelAmasDB> {
+  const redis = getRedisConfig();
+  if (redis) {
+    try {
+      const existing = await redisGet(redis);
+      if (existing) {
+        memoryFallback = existing;
+        return existing;
+      }
+      const seed = structuredClone(INITIAL_DB);
+      await redisSet(redis, seed);
+      memoryFallback = seed;
+      return structuredClone(seed);
+    } catch (err) {
+      console.error('Upstash Redis read fallback:', err);
+      if (memoryFallback) return structuredClone(memoryFallback);
+      return structuredClone(INITIAL_DB);
+    }
+  }
+
   try {
     const raw = await fs.readFile(DB_PATH, 'utf-8');
     const hydrated = hydrateDb(JSON.parse(raw) as Partial<HotelAmasDB>);
@@ -54,6 +129,13 @@ export async function updateDb<T>(mutator: (db: HotelAmasDB) => Promise<T> | T):
     const db = await ensureDbFile();
     const result = await mutator(db);
     memoryFallback = structuredClone(db);
+
+    const redis = getRedisConfig();
+    if (redis) {
+      await redisSet(redis, db);
+      return result;
+    }
+
     try {
       await fs.mkdir(DATA_DIR, { recursive: true });
       const tmpPath = `${DB_PATH}.tmp`;
