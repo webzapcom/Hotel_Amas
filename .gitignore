@@ -1,0 +1,21 @@
+# Dependencies & Build
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+
+# Local secrets
+.env
+.env.local
+.env.*.local
+
+# Local runtime data & uploads
+data/hotel-amas-db.json
+data/*.tmp
+public/images/uploads/
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
