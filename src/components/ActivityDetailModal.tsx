@@ -120,7 +120,9 @@ export function ActivityDetailModal({
 
   const allowedDayLabels =
     activity?.allowedDays && activity.allowedDays.length > 0
-      ? activity.allowedDays.map((d) => (locale === 'es' ? DAY_NAMES_ES[d] : DAY_NAMES_EN[d]))
+      ? [...activity.allowedDays]
+          .sort((a, b) => (a === 0 ? 7 : a) - (b === 0 ? 7 : b))
+          .map((d) => (locale === 'es' ? DAY_NAMES_ES[d] : DAY_NAMES_EN[d]))
       : null;
 
   return (

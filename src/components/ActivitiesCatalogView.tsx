@@ -1,33 +1,29 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
+  ArrowRight,
+  Calendar,
   Clock,
-  Eye,
-  LayoutGrid,
-  List,
+  Info,
+  MessageCircle,
   Search,
   ShieldCheck,
   Users,
   X,
 } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
-import { BRAND_QUOTES } from '@/data/seed';
-import { formatMoney } from '@/lib/format';
+import { BRAND_QUOTES, RETREAT_CONEXION_DAYS } from '@/data/seed';
+import { buildWhatsAppUrl, formatMoney } from '@/lib/format';
 import { SubpageHero } from '@/components/SubpageHero';
 import { ActivityDetailModal } from '@/components/ActivityDetailModal';
 import { EASE_OUT, HorizontalRuleReveal, SPRING_SNAPPY } from '@/components/MotionPrimitives';
 import type { Activity, ActivityCategory } from '@/types/amas';
 
-type QuickIntent =
-  | 'none'
-  | 'weekend'
-  | 'contrast'
-  | 'individual'
-  | 'groups'
-  | 'relax';
+type QuickIntent = 'all' | 'weekend' | 'contrast' | 'individual' | 'groups' | 'relax';
 
 interface CollectionMeta {
   id: ActivityCategory;
@@ -60,7 +56,7 @@ const COLLECTIONS: CollectionMeta[] = [
     num: '03',
     labelEs: 'Masajes y Facial',
     labelEn: 'Massages & Facial',
-    descEs: 'Masajes personalizados de 50 minutos (sábados y domingos) y cuidado facial en cabina.',
+    descEs: 'Masajes personalizados de 50 minutos (sábados y domingos) y cuidado facial.',
     descEn: '50-minute personalized weekend massages and botanical facial care.',
   },
   {
@@ -74,15 +70,16 @@ const COLLECTIONS: CollectionMeta[] = [
 ];
 
 const QUICK_INTENTS: {
-  id: Exclude<QuickIntent, 'none'>;
+  id: QuickIntent;
   labelEs: string;
   labelEn: string;
-  match: (a: Activity) => boolean;
+  match?: (a: Activity) => boolean;
 }[] = [
+  { id: 'all', labelEs: 'Cualquier objetivo', labelEn: 'Any goal' },
   {
     id: 'weekend',
-    labelEs: 'Solo fin de semana (Sáb–Dom)',
-    labelEn: 'Weekends only (Sat–Sun)',
+    labelEs: 'Fin de semana (Sáb–Dom)',
+    labelEn: 'Weekends (Sat–Sun)',
     match: (a) => Boolean(a.allowedDays && a.allowedDays.includes(6) && a.allowedDays.includes(0)),
   },
   {
@@ -130,19 +127,19 @@ const VALID_CATS = new Set<ActivityCategory>([
 export function ActivitiesCatalogView() {
   const { locale, currency, activities, settings, openBooking } = useStore();
   const searchParams = useSearchParams();
+  const reduceMotion = useReducedMotion();
 
   const [catFilter, setCatFilter] = useState<'all' | ActivityCategory>('all');
-  const [intent, setIntent] = useState<QuickIntent>('none');
-  const [viewMode, setViewMode] = useState<'cards' | 'index'>('cards');
+  const [intent, setIntent] = useState<QuickIntent>('all');
   const [query, setQuery] = useState('');
-  const [previewActivity, setPreviewActivity] = useState<Activity | null>(null);
+  const [selectedId, setSelectedId] = useState<string>('');
+  const [mobileModalActivity, setMobileModalActivity] = useState<Activity | null>(null);
 
-  // Allow direct links like /actividades?cat=masajes_facial from the Home page
   useEffect(() => {
     const param = searchParams.get('cat') as ActivityCategory | null;
     if (param && VALID_CATS.has(param)) {
       setCatFilter(param);
-      setIntent('none');
+      setIntent('all');
     }
   }, [searchParams]);
 
@@ -167,12 +164,11 @@ export function ActivitiesCatalogView() {
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '');
-
     const intentRule = QUICK_INTENTS.find((it) => it.id === intent);
 
     return activeActivities.filter((a) => {
       if (catFilter !== 'all' && a.category !== catFilter) return false;
-      if (intentRule && !intentRule.match(a)) return false;
+      if (intentRule?.match && !intentRule.match(a)) return false;
       if (!q) return true;
       const haystack = `${a.name.es} ${a.name.en} ${a.shortDesc.es} ${a.description.es} ${a.schedule.es} ${a.capacityLabel.es}`
         .toLowerCase()
@@ -182,7 +178,12 @@ export function ActivitiesCatalogView() {
     });
   }, [activeActivities, catFilter, intent, query]);
 
-  // Group visible items by the 4 editorial collections so users never face a flat 22-card wall
+  // Keep the desktop live stage synced with the currently visible list
+  const activeStageActivity = useMemo(() => {
+    if (filtered.length === 0) return null;
+    return filtered.find((a) => a.id === selectedId) || filtered[0];
+  }, [filtered, selectedId]);
+
   const groupedCollections = useMemo(() => {
     return COLLECTIONS.map((col) => ({
       ...col,
@@ -190,13 +191,31 @@ export function ActivitiesCatalogView() {
     })).filter((g) => g.items.length > 0);
   }, [filtered]);
 
-  const hasActiveFilter = catFilter !== 'all' || intent !== 'none' || query.trim().length > 0;
+  const activeStageRetreatDays = useMemo(() => {
+    if (!activeStageActivity) return [];
+    return RETREAT_CONEXION_DAYS.filter((d) =>
+      d.items.some((it) => it.activityId === activeStageActivity.id)
+    );
+  }, [activeStageActivity]);
+
+  const hasActiveFilter = catFilter !== 'all' || intent !== 'all' || query.trim().length > 0;
 
   const resetAll = () => {
     setCatFilter('all');
-    setIntent('none');
+    setIntent('all');
     setQuery('');
   };
+
+  const activeStageWaHref = activeStageActivity
+    ? buildWhatsAppUrl(
+        settings.contactWhatsapp,
+        locale === 'es'
+          ? `Hola Hotel Amas, quiero consultar disponibilidad y tarifa para "${activeStageActivity.name.es}".`
+          : `Hello Hotel Amas, I would like to inquire about availability and rates for "${activeStageActivity.name.en}".`
+      )
+    : '/contacto';
+
+  const isExternalWa = activeStageWaHref.startsWith('http');
 
   return (
     <div className="bg-[#0C0C0B] text-[#F6F2EA]">
@@ -204,348 +223,171 @@ export function ActivitiesCatalogView() {
         image="/images/amas/holistic-massage-ceragem.webp"
         crumbEs="Servicios Adicionales"
         crumbEn="Add-on Services"
-        titleEs="Servicios adicionales"
-        titleEn="Add-on services"
-        subtitleEs="22 actividades y terapias organizadas en cuatro colecciones. Encuentra lo que buscas por categoría, tipo de experiencia o en el índice rápido."
-        subtitleEn="22 therapies and circuits organized into four clear collections. Browse by category, intention, or switch to the quick menu index."
+        titleEs="Carta de servicios adicionales"
+        titleEn="Menu of add-on services"
+        subtitleEs="Explora nuestros 22 servicios en una sola carta interactiva. Selecciona cualquiera para ver horarios, cupos, protocolo y reservar tu turno al instante."
+        subtitleEn="Explore all 22 standalone services in one interactive menu. Select any service to inspect hours, capacities, protocols, and book instantly."
       />
 
-      <section className="bg-[#F6F2EA] py-14 text-[#111110] sm:py-20">
+      <section className="bg-[#F6F2EA] py-12 text-[#111110] sm:py-16 lg:py-20">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
           {/* ================================================================
-              GUIDED FINDER BAR — CLEAN, INTUITIVE, ZERO GUESSWORK
+              SINGLE-BAND ARCHITECTURAL FINDER (CLEAN, LOW-NOISE, INSTANT)
              ================================================================ */}
-          <div className="border border-[#111110]/12 bg-white p-5 sm:p-7">
-            {/* Top Row: Search Input + View Mode Toggle */}
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-              <div className="relative flex-1 max-w-xl">
-                <Search
-                  className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#55534D]"
-                  strokeWidth={1.6}
-                />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={
-                    locale === 'es'
-                      ? 'Buscar por nombre o necesidad (ej. masaje, hielo, relajación, sauna)...'
-                      : 'Search by service or need (e.g. massage, ice, relaxation, sauna)...'
-                  }
-                  className="w-full border border-[#111110]/16 bg-[#FAF8F4] py-3 pl-11 pr-10 text-sm text-[#111110] placeholder:text-[#55534D]/75 focus:border-[#0C0C0B] focus:bg-white focus:outline-none"
-                />
-                {query && (
-                  <button
-                    type="button"
-                    onClick={() => setQuery('')}
-                    aria-label={locale === 'es' ? 'Limpiar búsqueda' : 'Clear search'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#55534D] hover:text-[#111110] cursor-pointer"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                )}
-              </div>
-
-              {/* Cards vs Quick Index Toggle */}
-              <div className="inline-flex self-start border border-[#111110]/16 bg-[#FAF8F4] p-1 md:self-auto">
+          <div className="border-b border-[#111110]/14 pb-6">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              {/* 4 Editorial Collection Tabs */}
+              <div className="flex flex-wrap items-center gap-1.5" role="tablist">
                 <button
                   type="button"
-                  onClick={() => setViewMode('cards')}
-                  className={`btn-press relative inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
-                    viewMode === 'cards' ? 'text-[#F6F2EA]' : 'text-[#55534D] hover:text-[#111110]'
+                  role="tab"
+                  aria-selected={catFilter === 'all'}
+                  onClick={() => setCatFilter('all')}
+                  className={`btn-press relative border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                    catFilter === 'all'
+                      ? 'border-[#0C0C0B] text-[#F6F2EA]'
+                      : 'border-[#111110]/14 bg-white text-[#111110] hover:border-[#D4A86A]'
                   }`}
                 >
-                  {viewMode === 'cards' && (
+                  {catFilter === 'all' && (
                     <motion.span
-                      layoutId="servicesViewMode"
+                      layoutId="menuCollectionPill"
                       transition={SPRING_SNAPPY}
                       className="absolute inset-0 bg-[#0C0C0B]"
                     />
                   )}
-                  <LayoutGrid className="relative z-10 h-3.5 w-3.5" strokeWidth={1.7} />
-                  <span className="relative z-10">{locale === 'es' ? 'Tarjetas' : 'Cards'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode('index')}
-                  className={`btn-press relative inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
-                    viewMode === 'index' ? 'text-[#F6F2EA]' : 'text-[#55534D] hover:text-[#111110]'
-                  }`}
-                >
-                  {viewMode === 'index' && (
-                    <motion.span
-                      layoutId="servicesViewMode"
-                      transition={SPRING_SNAPPY}
-                      className="absolute inset-0 bg-[#0C0C0B]"
-                    />
-                  )}
-                  <List className="relative z-10 h-3.5 w-3.5" strokeWidth={1.7} />
-                  <span className="relative z-10">
-                    {locale === 'es' ? 'Índice rápido' : 'Quick menu'}
+                  <span className="relative z-10 tabular-nums-strict">
+                    {locale === 'es'
+                      ? `Todas (${activeActivities.length})`
+                      : `All (${activeActivities.length})`}
                   </span>
                 </button>
+
+                {COLLECTIONS.map((col) => {
+                  const active = catFilter === col.id;
+                  return (
+                    <button
+                      key={col.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setCatFilter(col.id)}
+                      className={`btn-press relative border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                        active
+                          ? 'border-[#0C0C0B] text-[#F6F2EA]'
+                          : 'border-[#111110]/14 bg-white text-[#111110] hover:border-[#D4A86A]'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="menuCollectionPill"
+                          transition={SPRING_SNAPPY}
+                          className="absolute inset-0 bg-[#0C0C0B]"
+                        />
+                      )}
+                      <span className="relative z-10 tabular-nums-strict">
+                        {locale === 'es' ? col.labelEs : col.labelEn} ({countByCategory[col.id]})
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Right: Compact Outcome Select + Instant Search */}
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                <select
+                  aria-label={locale === 'es' ? 'Filtrar por objetivo' : 'Filter by goal'}
+                  value={intent}
+                  onChange={(e) => setIntent(e.target.value as QuickIntent)}
+                  className="border border-[#111110]/16 bg-white px-3.5 py-2.5 text-xs font-medium text-[#111110] focus:border-[#0C0C0B] focus:outline-none cursor-pointer"
+                >
+                  {QUICK_INTENTS.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {locale === 'es' ? item.labelEs : item.labelEn}
+                    </option>
+                  ))}
+                </select>
+
+                <div className="relative w-full sm:w-64">
+                  <Search
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#55534D]"
+                    strokeWidth={1.6}
+                  />
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder={
+                      locale === 'es' ? 'Buscar servicio...' : 'Search service...'
+                    }
+                    className="w-full border border-[#111110]/16 bg-white py-2.5 pl-9 pr-8 text-xs text-[#111110] placeholder:text-[#55534D]/75 focus:border-[#0C0C0B] focus:outline-none"
+                  />
+                  {query && (
+                    <button
+                      type="button"
+                      onClick={() => setQuery('')}
+                      aria-label={locale === 'es' ? 'Limpiar búsqueda' : 'Clear search'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#55534D] hover:text-[#111110] cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
 
-            {/* Second Row: 4 Clear Collections + All */}
-            <div className="mt-5 flex flex-wrap gap-2 border-t border-[#111110]/10 pt-5">
-              <button
-                type="button"
-                onClick={() => setCatFilter('all')}
-                className={`btn-press relative border px-4 py-2 text-xs font-medium transition-colors cursor-pointer ${
-                  catFilter === 'all'
-                    ? 'border-[#0C0C0B] text-[#F6F2EA]'
-                    : 'border-[#111110]/16 bg-white text-[#111110] hover:border-[#D4A86A]'
-                }`}
-              >
-                {catFilter === 'all' && (
-                  <motion.span
-                    layoutId="serviceCatTab"
-                    transition={SPRING_SNAPPY}
-                    className="absolute inset-0 bg-[#0C0C0B]"
-                  />
-                )}
-                <span className="relative z-10 tabular-nums-strict">
+            {hasActiveFilter && (
+              <div className="mt-4 flex items-center justify-between gap-3 text-xs text-[#55534D]">
+                <span className="tabular-nums-strict">
                   {locale === 'es'
-                    ? `Todas (${activeActivities.length})`
-                    : `All (${activeActivities.length})`}
+                    ? `Mostrando ${filtered.length} de ${activeActivities.length} servicios`
+                    : `Showing ${filtered.length} of ${activeActivities.length} services`}
                 </span>
-              </button>
-
-              {COLLECTIONS.map((col) => {
-                const active = catFilter === col.id;
-                return (
-                  <button
-                    key={col.id}
-                    type="button"
-                    onClick={() => setCatFilter(col.id)}
-                    className={`btn-press relative border px-4 py-2 text-xs font-medium transition-colors cursor-pointer ${
-                      active
-                        ? 'border-[#0C0C0B] text-[#F6F2EA]'
-                        : 'border-[#111110]/16 bg-white text-[#111110] hover:border-[#D4A86A]'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="serviceCatTab"
-                        transition={SPRING_SNAPPY}
-                        className="absolute inset-0 bg-[#0C0C0B]"
-                      />
-                    )}
-                    <span className="relative z-10 tabular-nums-strict">
-                      {locale === 'es' ? col.labelEs : col.labelEn} ({countByCategory[col.id]})
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Third Row: Quick Intent Shortcuts in Plain Everyday Language */}
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="mr-1 text-[11.5px] font-medium text-[#55534D]">
-                {locale === 'es' ? 'Atajos rápidos:' : 'Quick filters:'}
-              </span>
-              {QUICK_INTENTS.map((item) => {
-                const active = intent === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setIntent(active ? 'none' : item.id)}
-                    className={`btn-press border px-3 py-1.5 text-[11.5px] font-medium transition-colors cursor-pointer ${
-                      active
-                        ? 'border-[#1D5E52] bg-[#1D5E52] text-[#F6F2EA]'
-                        : 'border-[#111110]/14 bg-[#FAF8F4] text-[#2B2926] hover:border-[#1D5E52] hover:text-[#1D5E52]'
-                    }`}
-                  >
-                    {locale === 'es' ? item.labelEs : item.labelEn}
-                  </button>
-                );
-              })}
-
-              {hasActiveFilter && (
                 <button
                   type="button"
                   onClick={resetAll}
-                  className="ml-auto text-xs font-semibold text-[#1D5E52] underline underline-offset-4 hover:text-[#0C0C0B] cursor-pointer"
+                  className="font-semibold text-[#1D5E52] underline underline-offset-4 hover:text-[#0C0C0B] cursor-pointer"
                 >
-                  {locale === 'es' ? 'Limpiar filtros' : 'Clear filters'}
+                  {locale === 'es' ? 'Restablecer vista completa' : 'Reset all filters'}
                 </button>
-              )}
-            </div>
-          </div>
-
-          {/* Active Results Status Line */}
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-xs text-[#55534D]">
-            <p className="tabular-nums-strict">
-              {locale === 'es'
-                ? `${filtered.length} de ${activeActivities.length} servicios disponibles — toca cualquiera para abrir su ficha completa.`
-                : `${filtered.length} of ${activeActivities.length} services shown — tap any item to open its full dossier.`}
-            </p>
+              </div>
+            )}
           </div>
 
           {/* ================================================================
-              GROUPED EDITORIAL SECTIONS (CARDS OR QUICK MENU INDEX)
+              SPLIT-STAGE EDITORIAL DIRECTORY (ZERO CARD FATIGUE)
+              Desktop: Left interactive luxury menu (7 cols) + Right sticky live stage (5 cols)
+              Mobile: Clean scannable rows with thumbnail -> swipe-down detail sheet
              ================================================================ */}
           {groupedCollections.length > 0 ? (
-            <div className="mt-10 space-y-16">
-              {groupedCollections.map((group) => (
-                <section key={group.id} aria-labelledby={`col-${group.id}`}>
-                  <div className="flex flex-col gap-2 pb-5 sm:flex-row sm:items-end sm:justify-between">
-                    <div>
-                      <div className="flex items-baseline gap-3">
-                        <span className="font-mono text-xs font-semibold text-[#1D5E52] tabular-nums-strict">
-                          {group.num}
-                        </span>
-                        <h2
-                          id={`col-${group.id}`}
-                          className="font-serif-editorial text-3xl font-normal leading-tight text-[#111110] sm:text-[40px]"
-                        >
-                          {locale === 'es' ? group.labelEs : group.labelEn}
-                        </h2>
+            <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+              {/* LEFT PANEL: LUXURY INTERACTIVE SERVICE MENU */}
+              <div className="space-y-12 lg:col-span-7">
+                {groupedCollections.map((group) => (
+                  <div key={group.id}>
+                    <div className="flex items-baseline justify-between gap-4 pb-3">
+                      <div>
+                        <div className="flex items-baseline gap-2.5">
+                          <span className="font-mono text-xs font-semibold text-[#1D5E52] tabular-nums-strict">
+                            {group.num}
+                          </span>
+                          <h2 className="font-serif-editorial text-2xl font-normal text-[#111110] sm:text-3xl">
+                            {locale === 'es' ? group.labelEs : group.labelEn}
+                          </h2>
+                        </div>
+                        <p className="mt-1 text-xs text-[#55534D]">
+                          {locale === 'es' ? group.descEs : group.descEn}
+                        </p>
                       </div>
-                      <p className="mt-1.5 max-w-2xl text-sm text-[#55534D]">
-                        {locale === 'es' ? group.descEs : group.descEn}
-                      </p>
+                      <span className="shrink-0 font-mono text-[11px] text-[#55534D] tabular-nums-strict">
+                        {String(group.items.length).padStart(2, '0')}
+                      </span>
                     </div>
-                    <span className="text-xs font-medium text-[#55534D] tabular-nums-strict">
-                      {group.items.length}{' '}
-                      {group.items.length === 1
-                        ? locale === 'es'
-                          ? 'servicio'
-                          : 'service'
-                        : locale === 'es'
-                        ? 'servicios'
-                        : 'services'}
-                    </span>
-                  </div>
-                  <HorizontalRuleReveal className="bg-[#111110]/14" />
+                    <HorizontalRuleReveal className="bg-[#111110]/16" />
 
-                  {viewMode === 'cards' ? (
-                    /* Clean Scannable Editorial Cards */
-                    <div className="mt-7 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                      {group.items.map((act, idx) => {
-                        const isWeekendOnly =
-                          act.allowedDays &&
-                          act.allowedDays.includes(6) &&
-                          act.allowedDays.includes(0);
-
-                        return (
-                          <motion.article
-                            key={act.id}
-                            initial={{ opacity: 0.01, y: 12 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, amount: 0.08 }}
-                            transition={{
-                              duration: 0.4,
-                              delay: Math.min(idx % 3, 2) * 0.04,
-                              ease: EASE_OUT,
-                            }}
-                            className="card-editorial group flex flex-col justify-between border border-[#111110]/12 bg-white hover:border-[#D4A86A]"
-                          >
-                            <div>
-                              <button
-                                type="button"
-                                onClick={() => setPreviewActivity(act)}
-                                className="relative block aspect-[16/10] w-full overflow-hidden bg-[#0C0C0B] text-left cursor-pointer"
-                                aria-label={`${locale === 'es' ? 'Ver ficha de' : 'Preview'} ${act.name[locale]}`}
-                              >
-                                <img
-                                  src={act.image}
-                                  alt={act.name[locale]}
-                                  loading="lazy"
-                                  className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                                />
-                                <div className="absolute inset-0 bg-gradient-to-t from-[#0C0C0B]/48 via-transparent to-transparent" />
-                                {isWeekendOnly && (
-                                  <span className="absolute left-3.5 top-3.5 bg-[#1D5E52] px-2.5 py-1 text-[10.5px] font-medium text-[#F6F2EA]">
-                                    {locale === 'es' ? 'Solo Sáb–Dom' : 'Sat–Sun only'}
-                                  </span>
-                                )}
-                                <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 border border-[#F6F2EA]/30 bg-[#0C0C0B]/78 px-2.5 py-1 text-[11px] font-medium text-[#F6F2EA] backdrop-blur-sm transition-colors group-hover:border-[#D4A86A] group-hover:text-[#EBD2A8]">
-                                  <Eye className="h-3 w-3" strokeWidth={1.7} />
-                                  <span>{locale === 'es' ? 'Ver ficha' : 'Details'}</span>
-                                </span>
-                              </button>
-
-                              <div className="p-5 sm:p-6">
-                                <button
-                                  type="button"
-                                  onClick={() => setPreviewActivity(act)}
-                                  className="text-left cursor-pointer"
-                                >
-                                  <h3 className="font-serif-editorial text-2xl leading-[1.12] text-[#111110] transition-colors group-hover:text-[#1D5E52] sm:text-[26px]">
-                                    {act.name[locale]}
-                                  </h3>
-                                </button>
-
-                                <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#55534D]">
-                                  <span className="inline-flex items-center gap-1.5">
-                                    <Users className="h-3.5 w-3.5 text-[#1D5E52]" strokeWidth={1.6} />
-                                    {act.capacityLabel[locale]}
-                                  </span>
-                                  <span className="inline-flex items-center gap-1.5">
-                                    <Clock className="h-3.5 w-3.5 text-[#1D5E52]" strokeWidth={1.6} />
-                                    {act.duration[locale]}
-                                  </span>
-                                </div>
-
-                                <p className="mt-3 line-clamp-2 text-[13.5px] leading-relaxed text-[#55534D]">
-                                  {act.shortDesc[locale]}
-                                </p>
-
-                                {act.requiresMedicalScreening && (
-                                  <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#1D5E52]">
-                                    <ShieldCheck className="h-3.5 w-3.5 shrink-0" strokeWidth={1.7} />
-                                    <span>
-                                      {locale === 'es'
-                                        ? 'Con valoración / protocolo de seguridad'
-                                        : 'Safety protocol / screening'}
-                                    </span>
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-
-                            <div className="flex items-center justify-between gap-3 border-t border-[#111110]/10 bg-[#FAF7F2] px-5 py-3.5 sm:px-6">
-                              <div>
-                                <p className="text-sm font-semibold text-[#1D5E52] tabular-nums-strict">
-                                  {formatMoney(act.priceCop, currency, settings.copPerUsd, locale)}
-                                </p>
-                                {act.priceCop !== null && act.priceCop > 0 && (
-                                  <p className="text-[11px] text-[#55534D]">
-                                    {act.priceUnit[locale]}
-                                  </p>
-                                )}
-                              </div>
-
-                              <div className="flex items-center gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => setPreviewActivity(act)}
-                                  className="btn-editorial border border-[#111110]/20 bg-white px-3 py-2 text-xs font-medium text-[#111110] hover:border-[#0C0C0B] cursor-pointer"
-                                >
-                                  {locale === 'es' ? 'Info' : 'Info'}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    openBooking({ kind: 'activity', id: act.id, adults: 1 })
-                                  }
-                                  className="btn-editorial bg-[#0C0C0B] px-3.5 py-2 text-xs font-medium text-[#F6F2EA] hover:bg-[#1D5E52] cursor-pointer"
-                                >
-                                  {locale === 'es' ? 'Reservar' : 'Book'}
-                                </button>
-                              </div>
-                            </div>
-                          </motion.article>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    /* Quick Hotel-Menu Index View — scan all 22 services in seconds */
-                    <div className="mt-5 divide-y divide-[#111110]/10 border border-[#111110]/12 bg-white">
+                    <div className="divide-y divide-[#111110]/10">
                       {group.items.map((act) => {
+                        const isSelected = activeStageActivity?.id === act.id;
                         const isWeekendOnly =
                           act.allowedDays &&
                           act.allowedDays.includes(6) &&
@@ -554,67 +396,268 @@ export function ActivitiesCatalogView() {
                         return (
                           <div
                             key={act.id}
-                            className="flex flex-col justify-between gap-4 px-5 py-4 transition-colors hover:bg-[#FAF8F4] sm:flex-row sm:items-center sm:px-6"
+                            onMouseEnter={() => setSelectedId(act.id)}
+                            className="relative"
                           >
-                            <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-center gap-2.5">
-                                <button
-                                  type="button"
-                                  onClick={() => setPreviewActivity(act)}
-                                  className="text-left cursor-pointer"
-                                >
-                                  <h3 className="font-serif-editorial text-2xl leading-snug text-[#111110] hover:text-[#1D5E52] transition-colors">
+                            {isSelected && (
+                              <motion.span
+                                layoutId="activeServiceRowBg"
+                                transition={SPRING_SNAPPY}
+                                className="pointer-events-none absolute inset-0 hidden border-l-2 border-[#1D5E52] bg-white lg:block"
+                                aria-hidden="true"
+                              />
+                            )}
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedId(act.id);
+                                if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                                  setMobileModalActivity(act);
+                                }
+                              }}
+                              className="btn-press group relative z-10 flex w-full items-center justify-between gap-4 px-2 py-4 text-left transition-colors sm:px-4 cursor-pointer"
+                            >
+                              {/* Mobile-only crisp square thumbnail so touch browsing feels visual */}
+                              <img
+                                src={act.image}
+                                alt=""
+                                loading="lazy"
+                                className="h-14 w-14 shrink-0 object-cover border border-[#111110]/10 lg:hidden"
+                              />
+
+                              <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <h3
+                                    className={`font-serif-editorial text-xl leading-snug transition-colors sm:text-[23px] ${
+                                      isSelected
+                                        ? 'text-[#1D5E52]'
+                                        : 'text-[#111110] group-hover:text-[#1D5E52]'
+                                    }`}
+                                  >
                                     {act.name[locale]}
                                   </h3>
-                                </button>
-                                {isWeekendOnly && (
-                                  <span className="bg-[#EFF7F5] px-2 py-0.5 text-[10.5px] font-semibold text-[#1D5E52]">
-                                    {locale === 'es' ? 'Sáb–Dom' : 'Sat–Sun'}
-                                  </span>
-                                )}
+                                  {isWeekendOnly && (
+                                    <span className="border border-[#1D5E52]/25 bg-[#EFF7F5] px-2 py-0.5 text-[10px] font-semibold text-[#1D5E52]">
+                                      {locale === 'es' ? 'Sáb–Dom' : 'Sat–Sun'}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[#55534D]">
+                                  <span>{act.capacityLabel[locale]}</span>
+                                  <span aria-hidden="true">·</span>
+                                  <span>{act.duration[locale]}</span>
+                                </p>
                               </div>
-                              <p className="mt-1 text-xs text-[#55534D]">
-                                {act.capacityLabel[locale]} · {act.duration[locale]} ·{' '}
-                                {act.schedule[locale]}
-                              </p>
-                            </div>
 
-                            <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-                              <span className="mr-1 text-xs font-semibold text-[#1D5E52] tabular-nums-strict">
-                                {formatMoney(act.priceCop, currency, settings.copPerUsd, locale)}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => setPreviewActivity(act)}
-                                className="btn-editorial inline-flex items-center gap-1.5 border border-[#111110]/20 bg-white px-3 py-2 text-xs font-medium text-[#111110] hover:border-[#0C0C0B] cursor-pointer"
-                              >
-                                <Eye className="h-3.5 w-3.5" strokeWidth={1.6} />
-                                <span>{locale === 'es' ? 'Ver ficha' : 'Details'}</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  openBooking({ kind: 'activity', id: act.id, adults: 1 })
-                                }
-                                className="btn-editorial bg-[#0C0C0B] px-3.5 py-2 text-xs font-medium text-[#F6F2EA] hover:bg-[#1D5E52] cursor-pointer"
-                              >
-                                {locale === 'es' ? 'Reservar' : 'Book'}
-                              </button>
-                            </div>
+                              <div className="flex shrink-0 items-center gap-3">
+                                <span className="hidden text-xs font-semibold text-[#1D5E52] tabular-nums-strict sm:inline">
+                                  {formatMoney(act.priceCop, currency, settings.copPerUsd, locale)}
+                                </span>
+                                <ArrowRight
+                                  className={`h-4 w-4 transition-transform duration-200 ${
+                                    isSelected
+                                      ? 'translate-x-0.5 text-[#1D5E52]'
+                                      : 'text-[#111110]/35 group-hover:translate-x-0.5 group-hover:text-[#111110]'
+                                  }`}
+                                  strokeWidth={1.6}
+                                />
+                              </div>
+                            </button>
                           </div>
                         );
                       })}
                     </div>
-                  )}
-                </section>
-              ))}
+                  </div>
+                ))}
+              </div>
+
+              {/* RIGHT PANEL (DESKTOP): STICKY LIVE EDITORIAL STAGE */}
+              {activeStageActivity && (
+                <aside className="hidden lg:sticky lg:top-24 lg:col-span-5 lg:block">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeStageActivity.id}
+                      initial={reduceMotion ? { opacity: 1 } : { opacity: 0.25, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={reduceMotion ? { opacity: 0 } : { opacity: 0.25, y: -6 }}
+                      transition={{ duration: 0.24, ease: EASE_OUT }}
+                      className="max-h-[calc(100dvh-152px)] overflow-y-auto border border-[#111110]/14 bg-white shadow-[0_24px_60px_-24px_rgba(17,17,16,0.18)]"
+                    >
+                      {/* Live Photo Header */}
+                      <div className="relative aspect-[16/8.5] w-full overflow-hidden bg-[#0C0C0B]">
+                        <img
+                          src={activeStageActivity.image}
+                          alt={activeStageActivity.name[locale]}
+                          className="h-full w-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#0C0C0B]/75 via-[#0C0C0B]/15 to-transparent" />
+                        <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-3 text-[#F6F2EA]">
+                          <p className="font-serif-editorial text-3xl leading-[1.06]">
+                            {activeStageActivity.name[locale]}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Dossier Body */}
+                      <div className="p-5">
+                        <div className="flex items-baseline justify-between gap-4 border-b border-[#111110]/10 pb-4">
+                          <span className="text-xs font-medium text-[#55534D]">
+                            {locale === 'es' ? 'Tarifa' : 'Rate'}
+                          </span>
+                          <div className="text-right">
+                            <p className="text-base font-semibold text-[#1D5E52] tabular-nums-strict">
+                              {formatMoney(
+                                activeStageActivity.priceCop,
+                                currency,
+                                settings.copPerUsd,
+                                locale
+                              )}
+                            </p>
+                            {activeStageActivity.priceCop !== null &&
+                              activeStageActivity.priceCop > 0 && (
+                                <p className="text-[11px] text-[#55534D]">
+                                  {activeStageActivity.priceUnit[locale]}
+                                </p>
+                              )}
+                          </div>
+                        </div>
+
+                        <p className="mt-4 text-sm leading-[1.68] text-[#2B2926]">
+                          {activeStageActivity.description[locale]}
+                        </p>
+
+                        {/* 3-Cell Operational Specs */}
+                        <div className="mt-5 grid grid-cols-2 gap-2.5">
+                          <div className="border border-[#111110]/10 bg-[#FAF8F4] p-3.5">
+                            <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#1D5E52]">
+                              <Users className="h-3.5 w-3.5" strokeWidth={1.6} />
+                              <span>{locale === 'es' ? 'Capacidad' : 'Capacity'}</span>
+                            </p>
+                            <p className="mt-1 text-xs font-medium text-[#111110]">
+                              {activeStageActivity.capacityLabel[locale]}
+                            </p>
+                          </div>
+
+                          <div className="border border-[#111110]/10 bg-[#FAF8F4] p-3.5">
+                            <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#1D5E52]">
+                              <Clock className="h-3.5 w-3.5" strokeWidth={1.6} />
+                              <span>{locale === 'es' ? 'Duración' : 'Duration'}</span>
+                            </p>
+                            <p className="mt-1 text-xs font-medium text-[#111110]">
+                              {activeStageActivity.duration[locale]}
+                            </p>
+                          </div>
+
+                          <div className="col-span-2 border border-[#111110]/10 bg-[#FAF8F4] p-3.5">
+                            <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#1D5E52]">
+                              <Calendar className="h-3.5 w-3.5" strokeWidth={1.6} />
+                              <span>{locale === 'es' ? 'Horarios y turnos' : 'Schedule & slots'}</span>
+                            </p>
+                            <p className="mt-1 text-xs font-medium text-[#111110]">
+                              {activeStageActivity.schedule[locale]}
+                            </p>
+                            {activeStageActivity.timeSlots.length > 0 && (
+                              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                                {activeStageActivity.timeSlots.map((slot) => (
+                                  <span
+                                    key={slot}
+                                    className="border border-[#111110]/12 bg-white px-2 py-0.5 text-[11px] font-medium text-[#2B2926] tabular-nums-strict"
+                                  >
+                                    {slot}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        {activeStageActivity.groupTierNote && (
+                          <div className="mt-3.5 flex items-start gap-2 border border-[#D4A86A]/45 bg-[#FAF4E8] p-3 text-xs leading-relaxed text-[#4A3815]">
+                            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9B7332]" strokeWidth={1.7} />
+                            <span>{activeStageActivity.groupTierNote[locale]}</span>
+                          </div>
+                        )}
+
+                        {activeStageActivity.requiresMedicalScreening && (
+                          <div className="mt-3.5 flex items-start gap-2 border border-[#1D5E52]/25 bg-[#EFF7F5] p-3 text-xs leading-relaxed text-[#14473E]">
+                            <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1D5E52]" strokeWidth={1.7} />
+                            <span>
+                              {locale === 'es'
+                                ? 'Sujeta a valoración médica previa y protocolo de seguridad.'
+                                : 'Subject to prior medical screening and safety protocol.'}
+                            </span>
+                          </div>
+                        )}
+
+                        {activeStageRetreatDays.length > 0 && (
+                          <div className="mt-3.5 flex items-center justify-between gap-2 border border-[#111110]/10 bg-[#FAF8F4] px-3.5 py-2.5 text-[11.5px]">
+                            <span className="text-[#2B2926]">
+                              {locale === 'es'
+                                ? `Incluida en Experiencia 5D (${activeStageRetreatDays
+                                    .map((d) => `Día ${d.dayNumber}`)
+                                    .join(', ')})`
+                                : `Included in 5D Experience (${activeStageRetreatDays
+                                    .map((d) => `Day ${d.dayNumber}`)
+                                    .join(', ')})`}
+                            </span>
+                            <Link
+                              href="/retiro-conexion"
+                              className="shrink-0 font-semibold text-[#1D5E52] underline underline-offset-4 hover:text-[#0C0C0B]"
+                            >
+                              {locale === 'es' ? 'Ver 5D' : 'View 5D'}
+                            </Link>
+                          </div>
+                        )}
+
+                        {/* Direct Actions */}
+                        <div className="mt-6 flex items-center gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openBooking({
+                                kind: 'activity',
+                                id: activeStageActivity.id,
+                                adults: 1,
+                              })
+                            }
+                            className="btn-editorial flex-1 bg-[#0C0C0B] px-5 py-3 text-xs font-medium text-[#F6F2EA] hover:bg-[#1D5E52] cursor-pointer"
+                          >
+                            {locale === 'es' ? 'Solicitar turno' : 'Request time slot'}
+                          </button>
+
+                          {isExternalWa ? (
+                            <a
+                              href={activeStageWaHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="btn-editorial inline-flex items-center gap-1.5 border border-[#111110]/20 bg-white px-4 py-3 text-xs font-medium text-[#111110] hover:border-[#1D5E52] hover:text-[#1D5E52]"
+                            >
+                              <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.7} />
+                              <span>WhatsApp</span>
+                            </a>
+                          ) : (
+                            <Link
+                              href="/contacto"
+                              className="btn-editorial inline-flex items-center gap-1.5 border border-[#111110]/20 bg-white px-4 py-3 text-xs font-medium text-[#111110] hover:border-[#1D5E52] hover:text-[#1D5E52]"
+                            >
+                              <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.7} />
+                              <span>{locale === 'es' ? 'Consultar' : 'Inquire'}</span>
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
+                </aside>
+              )}
             </div>
           ) : (
             <div className="mt-10 border border-[#111110]/14 bg-white p-12 text-center">
               <p className="font-serif-editorial text-2xl text-[#111110]">
                 {locale === 'es'
-                  ? 'No encontramos servicios con esa combinación de filtros.'
-                  : 'No services match this combination of filters.'}
+                  ? 'No encontramos servicios con esa combinación.'
+                  : 'No services match this selection.'}
               </p>
               <button
                 type="button"
@@ -627,7 +670,7 @@ export function ActivitiesCatalogView() {
           )}
 
           {/* Safety & Scheduling Notice */}
-          <div className="mt-16 border border-[#111110]/14 bg-white p-6 text-xs leading-relaxed text-[#55534D] sm:p-8">
+          <div className="mt-14 border border-[#111110]/12 bg-white p-6 text-xs leading-relaxed text-[#55534D] sm:p-7">
             <strong className="text-[#111110]">
               {locale === 'es'
                 ? 'Consideraciones de programación y bienestar: '
@@ -638,11 +681,15 @@ export function ActivitiesCatalogView() {
         </div>
       </section>
 
+      {/* Mobile Swipe-Down Detail Sheet */}
       <ActivityDetailModal
-        activity={previewActivity}
+        activity={mobileModalActivity}
         list={filtered}
-        onClose={() => setPreviewActivity(null)}
-        onSelect={(next) => setPreviewActivity(next)}
+        onClose={() => setMobileModalActivity(null)}
+        onSelect={(next) => {
+          setMobileModalActivity(next);
+          setSelectedId(next.id);
+        }}
       />
     </div>
   );
