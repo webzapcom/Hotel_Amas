@@ -6,14 +6,14 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Hotel Amas | Santuario Wellness, Termales & Retiro Conexión',
+    default: 'Hotel Amas | Experiencia de Conexión, Termales & Bienestar',
     template: '%s · Hotel Amas',
   },
   description:
-    'Hotel Amas: santuario de bienestar holístico, piscinas termales, terapia de contraste e inmersión en hielo, retiros de 5 días y 4 noches, y terapias individuales con reserva directa.',
+    'Hotel Amas: Experiencia de Conexión de 5 días y 4 noches, piscinas termales, terapia de contraste e inmersión en hielo, y 22 servicios adicionales con reserva directa.',
   keywords: [
     'Hotel Amas',
-    'Retiro Conexión',
+    'Experiencia de Conexión',
     'Santuario Wellness Colombia',
     'Piscinas Termales',
     'Inmersión en Hielo',
@@ -34,9 +34,9 @@ export const metadata: Metadata = {
     alternateLocale: ['en_US'],
     url: SITE_URL,
     siteName: 'Hotel Amas',
-    title: 'Hotel Amas · Santuario Wellness, Termales & Retiro Conexión',
+    title: 'Hotel Amas · Experiencia de Conexión & Termales',
     description:
-      'Retiro de 5 días y 4 noches, termales, inmersión en hielo, Alphabiotismo, Terapia NTC, masajes de fin de semana y experiencias verdes.',
+      'Experiencia de Conexión 5 días / 4 noches, termales, inmersión en hielo, Alphabiotismo, Terapia NTC, masajes de fin de semana y zonas verdes.',
     images: [
       {
         url: '/images/amas/hero-sanctuary-lake.webp',
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Hotel Amas · Santuario Wellness & Termales',
     description:
-      'Retiro Conexión 5D/4N, circuito termal, contraste en hielo y 22 terapias integrales en Hotel Amas.',
+      'Experiencia de Conexión 5D/4N, circuito termal, contraste en hielo y 22 servicios adicionales en Hotel Amas.',
     images: ['/images/amas/hero-sanctuary-lake.webp'],
   },
 };
@@ -66,7 +66,7 @@ export default function RootLayout({
     '@type': 'Resort',
     name: 'Hotel Amas',
     description:
-      'Santuario wellness especializado en el Retiro Conexión 5 días / 4 noches, terapias termales, inmersión en hielo, Alphabiotismo, Terapia NTC, acupuntura y descanso consciente.',
+      'Hotel Amas: Experiencia de Conexión de 5 días y 4 noches, terapias termales, inmersión en hielo, Alphabiotismo, Terapia NTC, Medicina Tradicional China y descanso consciente.',
     url: SITE_URL,
     image: `${SITE_URL}/images/amas/hero-sanctuary-lake.webp`,
     address: {

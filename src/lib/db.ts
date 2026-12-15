@@ -33,9 +33,23 @@ let memoryFallback: HotelAmasDB | null = null;
 let writeQueue: Promise<unknown> = Promise.resolve();
 
 function hydrateDb(parsed: Partial<HotelAmasDB>): HotelAmasDB {
+  const rawPlans =
+    Array.isArray(parsed.plans) && parsed.plans.length > 0 ? parsed.plans : INITIAL_DB.plans;
+  const plans = rawPlans.map((p) => {
+    if (p.id === 'retiro-conexion-renueva' && p.name?.es === 'CONEXIÓN · RENUEVA') {
+      return {
+        ...p,
+        name: INITIAL_DB.plans[0].name,
+        badge: INITIAL_DB.plans[0].badge,
+        shortDesc: INITIAL_DB.plans[0].shortDesc,
+      };
+    }
+    return p;
+  });
+
   return {
     settings: { ...INITIAL_DB.settings, ...(parsed.settings ?? {}) },
-    plans: Array.isArray(parsed.plans) && parsed.plans.length > 0 ? parsed.plans : INITIAL_DB.plans,
+    plans,
     activities:
       Array.isArray(parsed.activities) && parsed.activities.length > 0
         ? parsed.activities

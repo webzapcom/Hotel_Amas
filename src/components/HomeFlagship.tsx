@@ -126,8 +126,8 @@ export function HomeFlagship() {
                 className="mt-6 max-w-[58ch] text-[15.5px] leading-[1.68] text-[#F6F2EA]/84 sm:text-[17px]"
               >
                 {locale === 'es'
-                  ? 'Retiro de cinco días y cuatro noches con ingresos semanales, más 22 actividades y terapias que también se reservan por turno individual.'
-                  : 'A five-day, four-night retreat running on three weekly cycles, alongside 22 therapies and circuits available to book individually.'}
+                  ? 'Experiencia de Conexión de cinco días y cuatro noches con ingresos semanales, más 22 servicios adicionales que también se reservan por turno individual.'
+                  : 'A five-day, four-night Connection Experience running on three weekly cycles, alongside 22 add-on services available to book individually.'}
               </motion.p>
 
               <motion.div
@@ -137,12 +137,12 @@ export function HomeFlagship() {
                 className="mt-8 flex flex-wrap items-center gap-3.5"
               >
                 <LuxuryButton href="/retiro-conexion" variant="gold" size="lg">
-                  {locale === 'es' ? 'Ver Retiro de 5 días' : 'Explore 5-Day Retreat'}
+                  {locale === 'es' ? 'Ver Experiencia de Conexión' : 'Explore 5D Experience'}
                 </LuxuryButton>
                 <LuxuryButton href="/actividades" variant="outline-light" size="lg">
                   {locale === 'es'
-                    ? `Ver ${activities.length} actividades`
-                    : `Browse ${activities.length} activities`}
+                    ? `Servicios adicionales (${activities.length})`
+                    : `Add-on services (${activities.length})`}
                 </LuxuryButton>
               </motion.div>
             </div>
@@ -311,7 +311,7 @@ export function HomeFlagship() {
                       })
                     }
                   >
-                    {locale === 'es' ? 'Solicitar cupo al retiro' : 'Request retreat spot'}
+                    {locale === 'es' ? 'Solicitar cupo' : 'Request spot'}
                   </LuxuryButton>
                   <Link
                     href="/retiro-conexion"
@@ -356,20 +356,49 @@ export function HomeFlagship() {
             <div className="max-w-2xl">
               <h2 className="font-serif-editorial text-[36px] font-normal leading-[1.02] tracking-[-0.02em] text-[#F6F2EA] sm:text-[54px]">
                 {locale === 'es'
-                  ? `${activities.length} actividades con reserva individual`
-                  : `${activities.length} activities open for standalone booking`}
+                  ? `Servicios adicionales (${activities.length})`
+                  : `Add-on services (${activities.length})`}
               </h2>
               <p className="mt-3 text-[15px] leading-relaxed text-[#F6F2EA]/72">
                 {locale === 'es'
-                  ? 'Todas las terapias del hotel también se agendan por separado según capacidad por turno. Abre la ficha de cualquier actividad para revisar horarios, cupos y protocolos.'
-                  : 'Every therapy at Hotel Amas can also be booked separately by shift capacity. Open any dossier to check hours, limits, and safety notes.'}
+                  ? 'Organizados en cuatro colecciones para encontrar y reservar cada terapia por turno sin complicaciones.'
+                  : 'Organized into four clear collections so you can find and book any therapy by shift in seconds.'}
               </p>
             </div>
             <LuxuryButton href="/actividades" variant="gold" size="md">
               {locale === 'es'
-                ? `Explorar las ${activities.length} actividades`
-                : `Explore all ${activities.length} activities`}
+                ? 'Explorar catálogo completo'
+                : 'Browse full catalog'}
             </LuxuryButton>
+          </div>
+
+          {/* 4-Collection Quick Access Strip */}
+          <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { id: 'aguas_contraste', num: '01', es: 'Aguas y Contraste', en: 'Thermal & Contrast', count: 6 },
+              { id: 'terapias', num: '02', es: 'Terapias y Equipos', en: 'Therapies & Equipment', count: 6 },
+              { id: 'masajes_facial', num: '03', es: 'Masajes y Facial', en: 'Massages & Facial', count: 5 },
+              { id: 'movimiento_verde', num: '04', es: 'Movimiento y Naturaleza', en: 'Movement & Nature', count: 5 },
+            ].map((col) => (
+              <Link
+                key={col.id}
+                href={`/actividades?cat=${col.id}`}
+                className="btn-editorial group flex items-center justify-between gap-3 border border-[#F6F2EA]/14 bg-[#141413] px-4 py-3.5 hover:border-[#D4A86A]"
+              >
+                <div>
+                  <span className="font-mono text-[11px] text-[#D4A86A] tabular-nums-strict">
+                    {col.num} · {col.count}
+                  </span>
+                  <p className="mt-0.5 font-serif-editorial text-xl text-[#F6F2EA] group-hover:text-[#EBD2A8] transition-colors">
+                    {locale === 'es' ? col.es : col.en}
+                  </p>
+                </div>
+                <ArrowUpRight
+                  className="h-4 w-4 shrink-0 text-[#F6F2EA]/45 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#EBD2A8]"
+                  strokeWidth={1.6}
+                />
+              </Link>
+            ))}
           </div>
 
           <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">

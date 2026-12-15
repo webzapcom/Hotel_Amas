@@ -1,12 +1,17 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { ActivitiesCatalogView } from '@/components/ActivitiesCatalogView';
 
 export const metadata: Metadata = {
-  title: 'Terapias & Actividades',
+  title: 'Servicios Adicionales',
   description:
-    'Catálogo de 22 actividades y terapias en Hotel Amas: sueros, inmersión en hielo, Alphabiotismo, Terapia NTC, Medicina Tradicional China, termales, sauna, turco y masajes.',
+    'Explora y reserva 22 servicios adicionales en Hotel Amas organizados por categoría: aguas y contraste, terapias y equipos, masajes de fin de semana, movimiento y naturaleza.',
 };
 
 export default function ActividadesPage() {
-  return <ActivitiesCatalogView />;
+  return (
+    <Suspense fallback={null}>
+      <ActivitiesCatalogView />
+    </Suspense>
+  );
 }

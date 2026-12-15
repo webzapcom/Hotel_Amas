@@ -484,11 +484,11 @@ export const INITIAL_PLANS: Plan[] = [
     id: 'retiro-conexion-renueva',
     slug: 'retiro-conexion-renueva',
     category: 'retiro',
-    badge: { es: 'Plan Oficial · 5D / 4N', en: 'Official Retreat · 5D / 4N' },
-    name: { es: 'CONEXIÓN · RENUEVA', en: 'CONEXIÓN · RENUEVA' },
+    badge: { es: 'Plan Oficial · 5D / 4N', en: 'Official Program · 5D / 4N' },
+    name: { es: 'Experiencia de Conexión', en: 'Connection Experience' },
     shortDesc: {
-      es: 'Retiro de bienestar integral de 5 días y 4 noches con terapias térmicas, hielo, manuales, alimentación consciente y paseo cultural.',
-      en: '5-day / 4-night comprehensive wellness retreat uniting thermal contrast, holistic therapies, conscious dining & excursions.',
+      es: 'Programa de bienestar integral de 5 días y 4 noches con terapias térmicas, hielo, manuales, alimentación consciente y paseo cultural.',
+      en: '5-day / 4-night comprehensive wellness program uniting thermal contrast, holistic therapies, conscious dining & excursions.',
     },
     description: {
       es: 'Un viaje para renovar tu energía, recuperar tu equilibrio y regalarte tiempo para ti. Cinco días diseñados para acompañar un recorrido progresivo: Bienvenida (Día 1), Activación (Día 2), Restauración (Día 3), Nutrición (Día 4) e Integración (Día 5). Opera en 3 ciclos semanales: Lunes a Viernes, Martes a Sábado y Jueves a Lunes.',
@@ -1042,8 +1042,8 @@ export const INITIAL_SETTINGS: SiteSettings = {
   decorationTheme: 'none',
   bannerEnabled: false,
   bannerText: {
-    es: 'Hotel Amas · Retiro CONEXIÓN RENUEVA (5D/4N) y Terapias Individuales · Reservas Abiertas',
-    en: 'Hotel Amas · CONEXIÓN RENUEVA Retreat (5D/4N) & Individual Therapies · Booking Open',
+    es: 'Hotel Amas · Experiencia de Conexión (5D/4N) y 22 Servicios Adicionales · Reservas Abiertas',
+    en: 'Hotel Amas · Connection Experience (5D/4N) & 22 Add-on Services · Booking Open',
   },
   customAccentHex: '#D4A86A',
   contactWhatsapp: '',
@@ -1053,8 +1053,8 @@ export const INITIAL_SETTINGS: SiteSettings = {
     en: 'Exact location to be confirmed (Editable in /admin)',
   },
   contactHours: {
-    es: 'Retiros 5D/4N: Lun–Vie, Mar–Sáb y Jue–Lun · Masajes y Turco: Sáb y Dom (9 a. m. a cierre)',
-    en: '5D/4N Retreats: Mon–Fri, Tue–Sat & Thu–Mon · Massages & Steam: Sat & Sun (9 a.m. to close)',
+    es: 'Experiencia de Conexión (5D/4N): Lun–Vie, Mar–Sáb y Jue–Lun · Masajes y Turco: Sáb y Dom (9 a. m. a cierre)',
+    en: 'Connection Experience (5D/4N): Mon–Fri, Tue–Sat & Thu–Mon · Massages & Steam: Sat & Sun (9 a.m. to close)',
   },
   contactMapsUrl: '',
   googleSheetsWebhookUrl: '',

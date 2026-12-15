@@ -3,9 +3,9 @@ import { SubpageHero } from '@/components/SubpageHero';
 import { EventsSection } from '@/components/EventsSection';
 
 export const metadata: Metadata = {
-  title: 'Eventos & Ciclos de Retiro',
+  title: 'Eventos & Sesiones Grupales',
   description:
-    'Agenda de ciclos de 5 días y 4 noches, fines de semana de medicina térmica, inmersiones grupales en hielo y baños de sonido en Hotel Amas.',
+    'Agenda de ciclos de la Experiencia de Conexión (5D/4N), inmersiones grupales en hielo, baños de sonido y encuentros especiales en Hotel Amas.',
 };
 
 export default function EventosPage() {
@@ -13,12 +13,12 @@ export default function EventosPage() {
     <>
       <SubpageHero
         image="/images/amas/forest-walk-firepit.webp"
-        crumbEs="Eventos & Ciclos"
-        crumbEn="Events & Cycles"
-        titleEs="Ciclos programados, encuentros de contraste y retiros estacionales."
-        titleEn="Scheduled cycles, contrast gatherings, and seasonal retreats."
-        subtitleEs="Inscripciones por ciclo con control real de cupos para inmersiones en hielo, baños de sonido y retiros."
-        subtitleEn="Cycle registrations with live capacity tracking for ice immersions, sound baths, and retreats."
+        crumbEs="Eventos & Agenda"
+        crumbEn="Events & Schedule"
+        titleEs="Ciclos programados, encuentros de contraste y fechas especiales."
+        titleEn="Scheduled cycles, contrast gatherings, and special dates."
+        subtitleEs="Inscripciones con control real de cupos para inmersiones en hielo, baños de sonido y encuentros estacionales."
+        subtitleEn="Registrations with live capacity tracking for ice immersions, sound baths, and seasonal gatherings."
       />
       <EventsSection />
     </>

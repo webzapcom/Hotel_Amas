@@ -3,9 +3,9 @@ import type { Locale } from '@/types/amas';
 export const COPY = {
   es: {
     nav: {
-      retreat: 'Retiro 5D',
+      retreat: 'Experiencia 5D',
       plans: 'Planes',
-      activities: 'Actividades',
+      activities: 'Servicios Adicionales',
       green: 'Zonas Verdes',
       events: 'Eventos',
       contact: 'Contacto',
@@ -15,7 +15,7 @@ export const COPY = {
       title: 'Solicitud de Reserva · Hotel Amas',
       steps: ['1. Fecha y detalles', '2. Tus datos', '3. Confirmación'],
       visitDate: 'Fecha de ingreso / visita',
-      cycleOrSlot: 'Ciclo de retiro o turno horario',
+      cycleOrSlot: 'Ciclo de la experiencia o turno horario',
       adults: 'Participantes (Adultos)',
       children: 'Acompañantes menores',
       extrasTitle: 'Terapias complementarias opcionales',
@@ -41,10 +41,10 @@ export const COPY = {
       buttonLabel: 'Concierge',
       title: 'Hotel Amas · Consultas',
       welcome:
-        'Hola. Puedo darte horarios, cupos y detalles del Retiro CONEXIÓN · RENUEVA (5 días / 4 noches) y de las 22 actividades individuales. ¿Qué necesitas consultar?',
-      placeholder: 'Escribe sobre el retiro, cupos, horarios o terapias...',
+        'Hola. Puedo darte horarios, cupos y detalles de la Experiencia de Conexión (5 días / 4 noches) y de los 22 servicios adicionales. ¿Qué necesitas consultar?',
+      placeholder: 'Escribe sobre la experiencia 5D, cupos, horarios o terapias...',
       chips: [
-        '¿Qué incluye el Retiro de 5 días?',
+        '¿Qué incluye la Experiencia de Conexión?',
         'Horarios de masajes y turco',
         'Contraste grupal 15 a 30 personas',
         'Alphabiotismo y Terapia NTC',
@@ -54,7 +54,7 @@ export const COPY = {
     },
     footer: {
       tagline:
-        'Santuario de bienestar integral: retiros de 5 días y 4 noches, terapias de contraste frío-calor, medicinas integrativas, alimentación consciente y naturaleza viva.',
+        'Hotel Amas: Experiencia de Conexión de 5 días y 4 noches, terapias de contraste frío-calor, medicinas integrativas, alimentación consciente y zonas verdes.',
       navTitle: 'Explorar',
       contactTitle: 'Atención y Ubicación',
       legalTitle: 'Gestión y Protocolos',
@@ -64,9 +64,9 @@ export const COPY = {
   },
   en: {
     nav: {
-      retreat: '5D Retreat',
+      retreat: '5D Experience',
       plans: 'Plans',
-      activities: 'Activities',
+      activities: 'Add-on Services',
       green: 'Green Zones',
       events: 'Events',
       contact: 'Contact',
@@ -76,7 +76,7 @@ export const COPY = {
       title: 'Reservation Request · Hotel Amas',
       steps: ['1. Date & shift', '2. Guest details', '3. Confirmation'],
       visitDate: 'Check-in / Visit date',
-      cycleOrSlot: 'Retreat cycle or time slot',
+      cycleOrSlot: 'Experience cycle or time slot',
       adults: 'Participants (Adults)',
       children: 'Minors',
       extrasTitle: 'Optional complementary therapies',
@@ -102,10 +102,10 @@ export const COPY = {
       buttonLabel: 'Concierge',
       title: 'Hotel Amas · Inquiries',
       welcome:
-        'Hello. Ask about schedules, capacities, or details for the 5-day CONEXIÓN · RENUEVA retreat and our 22 standalone activities.',
-      placeholder: 'Ask about the retreat, capacities, or therapies...',
+        'Hello. Ask about schedules, capacities, or details for our 5-day Connection Experience and 22 standalone services.',
+      placeholder: 'Ask about the 5-day experience, capacities, or therapies...',
       chips: [
-        'What does the 5-day retreat include?',
+        'What does the Connection Experience include?',
         'Weekend massage & steam hours',
         'Group ice contrast (15–30 guests)',
         'Alphabiotism & NTC Therapy',
@@ -115,7 +115,7 @@ export const COPY = {
     },
     footer: {
       tagline:
-        'Comprehensive wellness sanctuary: 5-day / 4-night retreats, cold-heat contrast circuits, integrative therapies, conscious cuisine, and living mountain nature.',
+        'Hotel Amas: 5-day / 4-night Connection Experience, cold-heat contrast circuits, integrative therapies, conscious cuisine, and green zones.',
       navTitle: 'Explore',
       contactTitle: 'Contact & Location',
       legalTitle: 'Management & Safety',

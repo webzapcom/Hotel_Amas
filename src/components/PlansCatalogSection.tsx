@@ -19,7 +19,7 @@ export function PlansCatalogSection() {
 
   const categories: { id: 'all' | PlanCategory; labelEs: string; labelEn: string }[] = [
     { id: 'all', labelEs: `Todos (${activePlans.length})`, labelEn: `All (${activePlans.length})` },
-    { id: 'retiro', labelEs: 'Retiro 5D / 4N', labelEn: '5D / 4N Retreat' },
+    { id: 'retiro', labelEs: 'Experiencia 5D / 4N', labelEn: '5D / 4N Experience' },
     { id: 'pasadia', labelEs: 'Pasadías', labelEn: 'Day Passes' },
     { id: 'escapada', labelEs: 'Escapadas', labelEn: 'Short Stays' },
     { id: 'combos', labelEs: 'Combos', labelEn: 'Combos' },
@@ -53,8 +53,8 @@ export function PlansCatalogSection() {
             </h2>
             <p className="mt-2.5 text-[15px] leading-relaxed text-[#55534D]">
               {locale === 'es'
-                ? 'Actualmente presentamos nuestro retiro insignia de 5 días y 4 noches. Nuevos planes de menor duración se habilitarán en este espacio próximamente.'
-                : 'We currently present our signature 5-day / 4-night retreat. Additional shorter programs will be published in this space soon.'}
+                ? 'Actualmente presentamos nuestra Experiencia de Conexión de 5 días y 4 noches. Nuevos planes de menor duración se habilitarán en este espacio próximamente.'
+                : 'We currently present our signature 5-day / 4-night Connection Experience. Additional shorter programs will be published in this space soon.'}
             </p>
           </div>
 
@@ -154,7 +154,7 @@ export function PlansCatalogSection() {
                     }
                     className="btn-editorial bg-[#0C0C0B] px-6 py-3 text-xs font-medium text-[#F6F2EA] hover:bg-[#1D5E52] cursor-pointer"
                   >
-                    {locale === 'es' ? 'Solicitar cupo al retiro' : 'Request retreat spot'}
+                    {locale === 'es' ? 'Solicitar cupo' : 'Request spot'}
                   </button>
                   <Link
                     href="/retiro-conexion"
@@ -258,8 +258,8 @@ export function PlansCatalogSection() {
               </h3>
               <p className="mt-3 max-w-[62ch] text-sm leading-relaxed text-[#55534D]">
                 {locale === 'es'
-                  ? `Estamos preparando nuevos formatos de estadía corta que se publicarán aquí mismo. Mientras tanto, puedes vivir el Retiro completo de 5 días o armar tu propia visita reservando cualquiera de nuestras ${activities.length} actividades individuales.`
-                  : `We are preparing additional shorter formats that will be published right here. Meanwhile, you can join the full 5-day retreat or build your own visit across our ${activities.length} standalone activities.`}
+                  ? `Estamos preparando nuevos formatos de estadía corta que se publicarán aquí mismo. Mientras tanto, puedes vivir la Experiencia de Conexión de 5 días o armar tu propia visita reservando cualquiera de nuestros ${activities.length} servicios adicionales.`
+                  : `We are preparing additional shorter formats that will be published right here. Meanwhile, you can join the full 5-day Connection Experience or build your own visit across our ${activities.length} add-on services.`}
               </p>
             </div>
 
@@ -269,8 +269,8 @@ export function PlansCatalogSection() {
                 className="btn-editorial bg-[#0C0C0B] px-5 py-3 text-xs font-medium text-[#F6F2EA] hover:bg-[#1D5E52]"
               >
                 {locale === 'es'
-                  ? `Ver ${activities.length} actividades individuales`
-                  : `Explore ${activities.length} standalone activities`}
+                  ? `Ver ${activities.length} servicios adicionales`
+                  : `Explore ${activities.length} add-on services`}
               </Link>
               {isExternalWa ? (
                 <a

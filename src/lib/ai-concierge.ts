@@ -186,16 +186,16 @@ function runGroundedConcierge(
   const recommendations = findRelevantRecommendations(raw, db, locale, currency);
   const fmt = (cop: number | null) => formatMoney(cop, currency, rate, locale);
 
-  // 5-Day Retreat
-  if (/(retiro|conexion|renueva|5 dias|4 noches|itinerario|ciclo|retreat|guatavita|catedral)/.test(q)) {
+  // 5-Day Connection Experience
+  if (/(experiencia|retiro|conexion|renueva|5 dias|4 noches|itinerario|ciclo|retreat|guatavita|catedral)/.test(q)) {
     const ret = db.plans.find((p) => p.id === 'retiro-conexion-renueva');
     return {
       provider: 'grounded-engine',
       recommendations,
       reply:
         locale === 'es'
-          ? `Nuestro plan insignia **CONEXIÓN · RENUEVA** es un Retiro de Bienestar Integral de **5 días y 4 noches** (${fmt(ret?.priceCop ?? null)}).\n\n• **Ciclos de ingreso:** Lunes–Viernes, Martes–Sábado y Jueves–Lunes (check-in 2:00 p. m., check-out Día 5 a las 12:00 m.).\n• **Incluye:** Inmersión en hielo, contraste frío-calor, termales e Eolo-hidropresión, jacuzzi con infusión herbal, cámara de turco, Camilla Ceragem, Alphabiotismo, Terapia NTC, Medicina Tradicional China, AcuaRunas, Yoga, masajes (relajante, deportivo y linfático), 2 talleres de cocina consciente, cata de kombuchas y paseo Guatavita–Catedral de Sal.\n\nPuedes explorar los horarios día por día en **/retiro-conexion** o solicitar tu cupo en la tarjeta de abajo.`
-          : `Our signature retreat **CONEXIÓN · RENUEVA** is a **5-day / 4-night** comprehensive wellness journey (${fmt(ret?.priceCop ?? null)}).\n\n• **Weekly cycles:** Mon–Fri, Tue–Sat, and Thu–Mon (check-in 2:00 p.m., check-out 12:00 p.m.).\n• **Includes:** Guided ice immersion, cold-heat contrast, thermal & hydro-pressure pools, herbal jacuzzi, steam chamber, Ceragem, Alphabiotism, NTC Therapy, Traditional Chinese Medicine, AcuaRunas, Yoga, personalized massages, 2 cooking workshops, kombucha tasting, and Guatavita–Salt Cathedral excursion.`,
+          ? `Nuestro programa oficial **Experiencia de Conexión** es una estadía de bienestar integral de **5 días y 4 noches** (${fmt(ret?.priceCop ?? null)}).\n\n• **Ciclos de ingreso:** Lunes–Viernes, Martes–Sábado y Jueves–Lunes (check-in 2:00 p. m., check-out Día 5 a las 12:00 m.).\n• **Incluye:** Inmersión en hielo, contraste frío-calor, termales e Eolo-hidropresión, jacuzzi con infusión herbal, cámara de turco, Camilla Ceragem, Alphabiotismo, Terapia NTC, Medicina Tradicional China, AcuaRunas, Yoga, masajes (relajante, deportivo y linfático), 2 talleres de cocina consciente, cata de kombuchas y paseo Guatavita–Catedral de Sal.\n\nPuedes explorar los horarios día por día en **/retiro-conexion** o solicitar tu cupo en la tarjeta de abajo.`
+          : `Our flagship **Connection Experience** is a **5-day / 4-night** comprehensive wellness stay (${fmt(ret?.priceCop ?? null)}).\n\n• **Weekly cycles:** Mon–Fri, Tue–Sat, and Thu–Mon (check-in 2:00 p.m., check-out 12:00 p.m.).\n• **Includes:** Guided ice immersion, cold-heat contrast, thermal & hydro-pressure pools, herbal jacuzzi, steam chamber, Ceragem, Alphabiotism, NTC Therapy, Traditional Chinese Medicine, AcuaRunas, Yoga, personalized massages, 2 cooking workshops, kombucha tasting, and Guatavita–Salt Cathedral excursion.`,
     };
   }
 
@@ -250,8 +250,8 @@ function runGroundedConcierge(
           })),
       reply:
         locale === 'es'
-          ? `Actualmente nuestro plan oficial publicado es el **Retiro CONEXIÓN · RENUEVA (5 Días / 4 Noches)**. Próximamente anunciaremos planes de menor duración en la sección **/planes**.\n\nMientras tanto, puedes reservar de forma independiente cualquiera de nuestras **22 actividades** (termales, jacuzzi herbal, sauna, turco, hielo, Ceragem, Alphabiotismo, Terapia NTC, Medicina Tradicional China, yoga o masajes de fin de semana).`
-          : `Our official published program right now is the **CONEXIÓN · RENUEVA Retreat (5 Days / 4 Nights)**. Shorter plans will be announced soon under **/planes**.\n\nIn the meantime, all **22 individual activities** can be booked independently.`,
+          ? `Actualmente nuestro programa oficial publicado es la **Experiencia de Conexión (5 Días / 4 Noches)**. Próximamente anunciaremos planes de menor duración en la sección **/planes**.\n\nMientras tanto, puedes reservar de forma independiente cualquiera de nuestros **22 servicios adicionales** (termales, jacuzzi herbal, sauna, turco, hielo, Ceragem, Alphabiotismo, Terapia NTC, Medicina Tradicional China, yoga o masajes de fin de semana).`
+          : `Our official published program right now is the **Connection Experience (5 Days / 4 Nights)**. Shorter plans will be announced soon under **/planes**.\n\nIn the meantime, all **22 standalone services** can be booked independently.`,
     };
   }
 
@@ -306,8 +306,8 @@ function runGroundedConcierge(
     })),
     reply:
       locale === 'es'
-        ? `¡Bienvenido a **Hotel Amas**! *"No es solo una estadía. Es una experiencia para volver a sentirte bien."*\n\nAquí puedes vivir:\n• **Retiro CONEXIÓN · RENUEVA (5 Días · 4 Noches)** con ingresos Lun–Vie, Mar–Sáb o Jue–Lun\n• **Pasadías, Escapadas y Combos** (Jacuzzi Herbal + Masaje 50 min)\n• **22 Actividades Individuales** con cupo controlado: Termales (24 pax), Jacuzzis (5×8 pax), Sauna/Turco (15 pax), Hielo (5 o 15–30 pax), Ceragem, Luz Infrarroja, Alphabiotismo, Terapia NTC, Medicina Tradicional China, Sueros, Masajes, Yoga y Baño de Sonido.\n\nPregúntame por cualquier terapia, horario o elige una opción abajo.`
-        : `Welcome to **Hotel Amas**! *"It is not just a stay. It is an experience to feel whole again."*\n\nExplore:\n• **CONEXIÓN · RENUEVA Retreat (5 Days / 4 Nights)** (Mon–Fri, Tue–Sat, Thu–Mon)\n• **Day Passes, Weekend Escapes & Combos**\n• **22 Standalone Activities** with controlled turn capacities.\n\nAsk me about any therapy, schedule, or tap an option below.`,
+        ? `Hola, bienvenido a **Hotel Amas**.\n\nAquí puedes consultar y reservar:\n• **Experiencia de Conexión (5 Días · 4 Noches)** con ingresos Lun–Vie, Mar–Sáb o Jue–Lun\n• **22 Servicios Adicionales** con cupo controlado: Termales (24 pax), Jacuzzis (5×8 pax), Sauna/Turco (15 pax), Hielo (5 o 15–30 pax), Ceragem, Luz Infrarroja, Alphabiotismo, Terapia NTC, Medicina Tradicional China, Sueros, Masajes (Sáb–Dom), Yoga y Baño de Sonido.\n\nPregúntame por cualquier servicio, horario o elige una opción abajo.`
+        : `Welcome to **Hotel Amas**.\n\nExplore and book:\n• **Connection Experience (5 Days / 4 Nights)** (Mon–Fri, Tue–Sat, Thu–Mon)\n• **22 Add-on Services** with controlled turn capacities.\n\nAsk about any therapy, schedule, or tap an option below.`,
   };
 }
 

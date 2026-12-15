@@ -131,7 +131,7 @@ export function RetiroConexionView() {
             </Link>
             <span className="text-[#D4A86A]">/</span>
             <span className="text-[#EBD2A8]">
-              {locale === 'es' ? 'Retiro 5 Días · 4 Noches' : '5-Day / 4-Night Retreat'}
+              {locale === 'es' ? 'Experiencia de Conexión · 5 Días' : 'Connection Experience · 5 Days'}
             </span>
           </nav>
 
@@ -139,7 +139,15 @@ export function RetiroConexionView() {
             <div className="lg:col-span-8">
               <h1 className="font-serif-editorial text-[44px] font-normal leading-[0.98] tracking-[-0.03em] text-[#F6F2EA] sm:text-[70px] lg:text-[88px] text-balance">
                 <MotionLineReveal delay={0.05}>
-                  CONEXIÓN <span className="italic text-[#EBD2A8]">· RENUEVA</span>
+                  {locale === 'es' ? (
+                    <>
+                      Experiencia de <span className="italic text-[#EBD2A8]">Conexión</span>
+                    </>
+                  ) : (
+                    <>
+                      Connection <span className="italic text-[#EBD2A8]">Experience</span>
+                    </>
+                  )}
                 </MotionLineReveal>
               </h1>
               <motion.p
@@ -188,7 +196,7 @@ export function RetiroConexionView() {
                     })
                   }
                 >
-                  {locale === 'es' ? 'Solicitar cupo al retiro' : 'Request retreat spot'}
+                  {locale === 'es' ? 'Solicitar cupo' : 'Request spot'}
                 </LuxuryButton>
               </div>
               <p className="mt-3 text-[11.5px] leading-relaxed text-[#F6F2EA]/60">
@@ -680,8 +688,8 @@ export function RetiroConexionView() {
               </p>
               <p className="mt-1 text-xs text-[#F6F2EA]/62">
                 {locale === 'es'
-                  ? '¿Prefieres reservar solo algunas terapias por separado? Explora nuestras 22 actividades individuales.'
-                  : 'Prefer to book select therapies individually? Explore all 22 standalone activities.'}
+                  ? '¿Prefieres reservar solo algunas terapias por separado? Explora nuestros 22 servicios adicionales.'
+                  : 'Prefer to book select therapies individually? Explore all 22 add-on services.'}
               </p>
             </div>
 
@@ -691,10 +699,10 @@ export function RetiroConexionView() {
                 size="md"
                 onClick={() => openBooking({ kind: 'plan', id: 'retiro-conexion-renueva', adults: 1 })}
               >
-                {locale === 'es' ? 'Solicitar cupo al retiro' : 'Request retreat spot'}
+                {locale === 'es' ? 'Solicitar cupo' : 'Request spot'}
               </LuxuryButton>
               <LuxuryButton href="/actividades" variant="outline-light" size="md">
-                {locale === 'es' ? 'Ver 22 actividades' : 'Explore 22 activities'}
+                {locale === 'es' ? 'Ver servicios adicionales' : 'Explore add-on services'}
               </LuxuryButton>
             </div>
           </MotionReveal>

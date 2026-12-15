@@ -323,10 +323,10 @@ export function ActivityDetailModal({
                       <Calendar className="h-3.5 w-3.5 shrink-0 text-[#9B7332]" strokeWidth={1.7} />
                       <span>
                         {locale === 'es'
-                          ? `También incluida en el Retiro 5D (${retreatDaysIncluded
+                          ? `También incluida en Experiencia de Conexión (${retreatDaysIncluded
                               .map((d) => `Día ${d.dayNumber}`)
                               .join(', ')})`
-                          : `Also included in the 5D Retreat (${retreatDaysIncluded
+                          : `Also included in Connection Experience (${retreatDaysIncluded
                               .map((d) => `Day ${d.dayNumber}`)
                               .join(', ')})`}
                       </span>
@@ -336,7 +336,7 @@ export function ActivityDetailModal({
                       onClick={onClose}
                       className="font-semibold text-[#1D5E52] underline underline-offset-4 hover:text-[#0C0C0B]"
                     >
-                      {locale === 'es' ? 'Ver Retiro 5D →' : 'View 5D Retreat →'}
+                      {locale === 'es' ? 'Ver Experiencia 5D →' : 'View 5D Experience →'}
                     </Link>
                   </div>
                 )}

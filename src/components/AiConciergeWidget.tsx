@@ -142,8 +142,8 @@ export function AiConciergeWidget() {
   const waUrl = buildWhatsAppUrl(
     settings.contactWhatsapp,
     locale === 'es'
-      ? 'Hola Hotel Amas, quiero consultar disponibilidad para el Retiro de 5 días o una actividad individual.'
-      : 'Hello Hotel Amas, I would like to ask about the 5-day retreat or an individual activity.'
+      ? 'Hola Hotel Amas, quiero consultar disponibilidad para la Experiencia de Conexión (5 días) o un servicio adicional.'
+      : 'Hello Hotel Amas, I would like to ask about the 5-day Connection Experience or an add-on service.'
   );
 
   return (
@@ -244,8 +244,8 @@ export function AiConciergeWidget() {
                     </p>
                     <p className="mt-0.5 truncate text-[11px] text-[#F6F2EA]/60">
                       {locale === 'es'
-                        ? `Retiro 5D, horarios y 22 actividades (${currency})`
-                        : `5D Retreat, schedules & 22 activities (${currency})`}
+                        ? `Experiencia 5D y 22 servicios (${currency})`
+                        : `5D Experience & 22 services (${currency})`}
                     </p>
                   </div>
                 </div>

@@ -854,7 +854,7 @@ export function AdminDashboardClient({
   }[] = [
     { id: 'overview', label: 'Resumen', Icon: LayoutDashboard },
     { id: 'reservations', label: 'Reservas', badge: kpis.pending || undefined, Icon: Calendar },
-    { id: 'plans', label: 'Retiros y Planes', badge: plans.length, Icon: Coins },
+    { id: 'plans', label: 'Experiencia y Planes', badge: plans.length, Icon: Coins },
     { id: 'activities', label: 'Actividades', badge: activities.length, Icon: ActivityIcon },
     { id: 'events', label: 'Eventos', badge: events.length || undefined, Icon: CalendarDays },
     { id: 'decorations', label: 'Decoraciones', Icon: Palette },
@@ -1337,7 +1337,7 @@ export function AdminDashboardClient({
             <div className="space-y-6">
               <div>
                 <h1 className="font-serif-editorial text-3xl text-[#151513]">
-                  Retiros y Planes ({plans.length})
+                  Experiencia y Planes ({plans.length})
                 </h1>
                 <p className="mt-1 text-sm text-[#57534A]">
                   Deja el precio en blanco o en `0` para mostrar{' '}
@@ -1403,7 +1403,7 @@ export function AdminDashboardClient({
                       <option value="escapada">Escapada corta</option>
                       <option value="combos">Combo</option>
                       <option value="grupos">Grupos</option>
-                      <option value="retiro">Retiro</option>
+                      <option value="retiro">Experiencia 5D</option>
                     </select>
                   </label>
                   <label className="block">

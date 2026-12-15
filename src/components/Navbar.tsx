@@ -11,9 +11,9 @@ import { buildWhatsAppUrl } from '@/lib/format';
 import { LuxuryButton } from '@/components/LuxuryButton';
 
 const NAV_ROUTES = [
-  { href: '/retiro-conexion', es: 'Retiro 5D', en: '5D Retreat', descEs: 'Conexión · Renueva (5 días / 4 noches)', descEn: 'Conexión · Renueva (5 days / 4 nights)' },
-  { href: '/planes', es: 'Planes', en: 'Plans', descEs: 'Retiro 5D/4N y próximos programas', descEn: '5D/4N Retreat & upcoming programs' },
-  { href: '/actividades', es: 'Actividades', en: 'Activities', descEs: '22 terapias y circuitos individuales', descEn: '22 standalone therapies & circuits' },
+  { href: '/retiro-conexion', es: 'Experiencia 5D', en: '5D Experience', descEs: 'Experiencia de Conexión (5 días / 4 noches)', descEn: 'Connection Experience (5 days / 4 nights)' },
+  { href: '/planes', es: 'Planes', en: 'Plans', descEs: 'Experiencia 5D/4N y próximos programas', descEn: '5D/4N Experience & upcoming programs' },
+  { href: '/actividades', es: 'Servicios Adicionales', en: 'Add-on Services', descEs: '22 actividades y terapias a la carta', descEn: '22 standalone therapies & circuits' },
   { href: '/experiencias-verdes', es: 'Zonas Verdes', en: 'Green Zones', descEs: 'Caminatas, sonido, fuego y cocina', descEn: 'Forest walks, sound bath & kitchen' },
   { href: '/eventos', es: 'Eventos', en: 'Events', descEs: 'Sesiones grupales y fechas especiales', descEn: 'Group sessions & special dates' },
   { href: '/contacto', es: 'Contacto', en: 'Contact', descEs: 'Ubicación, horarios y protocolos', descEn: 'Location, schedules & safety' },
@@ -88,8 +88,8 @@ export function Navbar() {
   const waUrl = buildWhatsAppUrl(
     settings.contactWhatsapp,
     locale === 'es'
-      ? 'Hola Hotel Amas, quiero consultar disponibilidad para el Retiro 5D/4N o actividades individuales.'
-      : 'Hello Hotel Amas, I would like to inquire about the 5D/4N Retreat or individual therapies.'
+      ? 'Hola Hotel Amas, quiero consultar disponibilidad para la Experiencia de Conexión (5D/4N) o servicios adicionales.'
+      : 'Hello Hotel Amas, I would like to inquire about the 5D/4N Connection Experience or individual services.'
   );
 
   return (
