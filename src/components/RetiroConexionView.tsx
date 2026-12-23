@@ -28,6 +28,11 @@ import { ThermalCanvas } from '@/components/ThermalCanvas';
 import { LuxuryButton } from '@/components/LuxuryButton';
 import { ActivityDetailModal } from '@/components/ActivityDetailModal';
 import {
+  PendingInlineText,
+  PendingPhotoTag,
+  PendingSectionNotice,
+} from '@/components/ClientPendingMarker';
+import {
   EASE_LUXURY,
   EASE_OUT,
   MotionLineReveal,
@@ -110,7 +115,7 @@ export function RetiroConexionView() {
       <section className="relative flex min-h-[82svh] w-full flex-col justify-end overflow-hidden bg-[#0C0C0B] pt-32 pb-12 sm:pb-16">
         <motion.img
           src="/images/amas/hero-sanctuary-lake.webp"
-          alt="Retiro Conexión Renueva — Hotel Amas"
+          alt="Experiencia de Conexión — Hotel Amas"
           fetchPriority="high"
           initial={{ scale: 1.05, opacity: 0.45 }}
           animate={{ scale: 1, opacity: 0.58 }}
@@ -122,6 +127,12 @@ export function RetiroConexionView() {
         <ThermalCanvas className="opacity-65" />
 
         <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-10">
+          <div className="mb-4">
+            <PendingPhotoTag
+              label="FOTO PROVISIONAL · Enviar foto real horizontal del hotel / lago"
+              position="inline"
+            />
+          </div>
           <nav
             aria-label="Breadcrumb"
             className="mb-6 flex items-center gap-2 text-xs text-[#F6F2EA]/65"
@@ -177,9 +188,15 @@ export function RetiroConexionView() {
                   <p className="text-xs text-[#F6F2EA]/65">
                     {locale === 'es' ? 'Inversión' : 'Rate'}
                   </p>
-                  <p className="mt-0.5 font-serif-editorial text-2xl text-[#F6F2EA] tabular-nums-strict">
-                    {formatMoney(retreatPlan?.priceCop ?? null, currency, settings.copPerUsd, locale)}
-                  </p>
+                  {retreatPlan?.priceCop !== null && retreatPlan?.priceCop !== undefined && retreatPlan.priceCop > 0 ? (
+                    <p className="mt-0.5 font-serif-editorial text-2xl text-[#F6F2EA] tabular-nums-strict">
+                      {formatMoney(retreatPlan.priceCop, currency, settings.copPerUsd, locale)}
+                    </p>
+                  ) : (
+                    <div className="mt-1">
+                      <PendingInlineText text="FALTA TARIFA (COP)" tone="dark" />
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -316,7 +333,7 @@ export function RetiroConexionView() {
               {/* 5-Arc Day Selector Rail */}
               <div
                 role="tablist"
-                aria-label={locale === 'es' ? 'Días del retiro' : 'Retreat days'}
+                aria-label={locale === 'es' ? 'Días de la experiencia' : 'Experience days'}
                 className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-5"
               >
                 {RETREAT_CONEXION_DAYS.map((day) => {
@@ -386,6 +403,10 @@ export function RetiroConexionView() {
                   <aside className="lg:sticky lg:top-28 lg:col-span-5">
                     <div className="overflow-hidden border border-[#111110]/14 bg-white">
                       <div className="relative aspect-[4/3] overflow-hidden bg-[#0C0C0B] lg:aspect-[4/4.6]">
+                        <PendingPhotoTag
+                          label={`FOTO PROVISIONAL · Enviar foto real del Día 0${currentDay.dayNumber}`}
+                          position="top-left"
+                        />
                         <img
                           src={currentDay.image}
                           alt={currentDay.title[locale]}
@@ -632,7 +653,11 @@ export function RetiroConexionView() {
             {/* Right Column: Conscious Food Photo + Optional Extras + Safety */}
             <div className="space-y-6 lg:col-span-5">
               <div className="overflow-hidden border border-[#F6F2EA]/14 bg-[#141413]">
-                <div className="aspect-[16/10] overflow-hidden">
+                <div className="relative aspect-[16/10] overflow-hidden">
+                  <PendingPhotoTag
+                    label="FOTO PROVISIONAL · Enviar foto real de cocina consciente y kombuchas"
+                    position="top-left"
+                  />
                   <img
                     src="/images/amas/conscious-dining-kombucha.webp"
                     alt={
@@ -678,6 +703,22 @@ export function RetiroConexionView() {
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* ================================================================
+              PRE-RESERVA: QUÉ LLEVAR, MEDIOS DE PAGO Y POLÍTICAS (PENDIENTE)
+             ================================================================ */}
+          <div className="mt-16 border-t border-[#F6F2EA]/14 pt-12">
+            <PendingSectionNotice
+              tone="dark"
+              title="FALTA DEFINIR PARA CERRAR VENTAS EN ESTA PÁGINA (SOLO INFO DEL HOTEL)"
+              items={[
+                'Tarifa oficial en COP por persona (y si cambia entre habitación sencilla o doble) + tarifas de terapias opcionales (sueros, luz infrarroja extra, masaje adicional).',
+                'Lista oficial de qué debe llevar el huésped (traje de baño, ropa cómoda para yoga y caminatas, abrigo, sandalias antideslizantes, etc.).',
+                'Medios de pago aceptados (Nequi, transferencia Bancolombia, tarjeta, datáfono) y porcentaje de anticipo para confirmar cupo.',
+                'Políticas claras de cancelación, reprogramación, niños, mascotas, parqueadero y habitaciones reales.',
+              ]}
+            />
           </div>
 
           {/* Closing Conversion Strip */}

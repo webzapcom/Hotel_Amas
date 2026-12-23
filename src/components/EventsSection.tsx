@@ -5,6 +5,11 @@ import { Calendar, Check, Clock, Repeat, Users } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { formatEventDisplayDate, formatMoney } from '@/lib/format';
 import { MotionStagger, MotionStaggerItem } from '@/components/MotionPrimitives';
+import {
+  PendingInlineText,
+  PendingPhotoTag,
+  PendingSectionNotice,
+} from '@/components/ClientPendingMarker';
 
 export function EventsSection() {
   const { locale, currency, events, settings, openBooking } = useStore();
@@ -24,7 +29,16 @@ export function EventsSection() {
           </p>
         </div>
 
-        <MotionStagger stagger={0.07} className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2">
+        <PendingSectionNotice
+          className="mt-8"
+          title="EVENTOS DE MUESTRA — FALTA CONFIRMAR AGENDA REAL DE HOTEL AMAS"
+          items={[
+            'Confirmar fechas, horarios, cupos y tarifas en COP de los próximos eventos o sesiones grupales que deseen publicar.',
+            'Enviar fotos reales de cada evento o actividad grupal (se pueden cargar directamente desde el panel).',
+          ]}
+        />
+
+        <MotionStagger stagger={0.07} className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
           {visibleEvents.map((ev) => {
             const remaining = Math.max(0, ev.capacity - ev.spotsBooked);
             const soldOut = ev.status === 'sold_out' || remaining === 0;
@@ -50,6 +64,10 @@ export function EventsSection() {
                         ? ev.recurrenceLabel[locale]
                         : formatEventDisplayDate(ev, locale)}
                     </span>
+                    <PendingPhotoTag
+                      label="FOTO PROVISIONAL · Enviar foto real de este evento"
+                      position="bottom-left"
+                    />
                   </div>
 
                   <div className="p-6 sm:p-8">
@@ -57,9 +75,13 @@ export function EventsSection() {
                       <h3 className="font-serif-editorial text-3xl text-[#111110]">
                         {ev.title[locale]}
                       </h3>
-                      <span className="text-sm font-bold text-[#1D5E52] tabular-nums-strict">
-                        {formatMoney(ev.priceCop, currency, settings.copPerUsd, locale)}
-                      </span>
+                      {ev.priceCop !== null && ev.priceCop > 0 ? (
+                        <span className="text-sm font-bold text-[#1D5E52] tabular-nums-strict">
+                          {formatMoney(ev.priceCop, currency, settings.copPerUsd, locale)}
+                        </span>
+                      ) : (
+                        <PendingInlineText text="FALTA TARIFA" />
+                      )}
                     </div>
 
                     <div className="mt-3 flex flex-wrap gap-4 text-xs text-[#55534D]">

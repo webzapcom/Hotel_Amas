@@ -5,7 +5,7 @@ import { SiteFooter } from '@/components/SiteFooter';
 import { ReservationDrawer } from '@/components/ReservationDrawer';
 import { AiConciergeWidget } from '@/components/AiConciergeWidget';
 import { LuxuryCursor } from '@/components/LuxuryCursor';
-import { SeasonalAmbientOverlay, SeasonalBanner } from '@/components/SeasonalDecorations';
+import { SeasonalAmbientOverlay } from '@/components/SeasonalDecorations';
 import { PreloaderVeil } from '@/components/PreloaderVeil';
 
 export const dynamic = 'force-dynamic';
@@ -44,7 +44,6 @@ export default async function SiteLayout({
       <LuxuryCursor />
       <SeasonalAmbientOverlay />
       <div className="min-h-screen flex flex-col bg-[#0C0C0B] text-[#F6F2EA] relative">
-        <SeasonalBanner />
         <Navbar />
         <main className="flex-1">{children}</main>
         <SiteFooter />

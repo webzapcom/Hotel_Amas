@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { useStore } from '@/context/StoreContext';
 import { ThermalCanvas } from '@/components/ThermalCanvas';
 import { EASE_LUXURY, EASE_OUT, MotionLineReveal } from '@/components/MotionPrimitives';
+import { PendingPhotoTag } from '@/components/ClientPendingMarker';
 
 interface SubpageHeroProps {
   image: string;
@@ -44,6 +45,12 @@ export function SubpageHero({
       <ThermalCanvas className="opacity-70" />
 
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-10">
+        <div className="mb-4">
+          <PendingPhotoTag
+            label={`FOTO PROVISIONAL · Enviar foto real horizontal (${crumbEs})`}
+            position="inline"
+          />
+        </div>
         <motion.nav
           initial={reduceMotion ? false : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}

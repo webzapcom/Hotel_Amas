@@ -47,8 +47,8 @@ export const RETREAT_CONEXION_DAYS: RetreatDay[] = [
         period: 'afternoon',
         title: { es: 'Recepción y bienvenida', en: 'Arrival & Welcome Reception' },
         detail: {
-          es: 'Infusión herbal de bienvenida, entrega de habitaciones y presentación del retiro.',
-          en: 'Welcome herbal infusion, room check-in, and full retreat orientation.',
+          es: 'Infusión herbal de bienvenida, entrega de habitaciones y presentación de la Experiencia de Conexión.',
+          en: 'Welcome herbal infusion, room check-in, and full experience orientation.',
         },
       },
       {
@@ -425,7 +425,7 @@ export const GREEN_EXPERIENCES: {
   {
     id: 'circulo-fuego',
     title: { es: 'Círculo de Fuego y Reflexión', en: 'Fire Circle & Reflection' },
-    meta: { es: 'Noches del retiro · Sujeto a clima', en: 'Retreat evenings · Weather permitting' },
+    meta: { es: 'Noches de la experiencia · Sujeto a clima', en: 'Experience evenings · Weather permitting' },
     description: {
       es: 'Fogata nocturna acompañada de charla motivacional, gratitud y cierre sereno del día.',
       en: 'Evening firepit gathering with mindful dialogue, gratitude, and calm integration.',

@@ -12,6 +12,7 @@ import {
   MotionStaggerItem,
   ParallaxPhoto,
 } from '@/components/MotionPrimitives';
+import { PendingPhotoTag } from '@/components/ClientPendingMarker';
 
 export function ExperienciasVerdesView() {
   const { locale, openBooking } = useStore();
@@ -35,7 +36,11 @@ export function ExperienciasVerdesView() {
               <MotionStaggerItem key={item.id}>
                 <article className="card-editorial group flex h-full flex-col justify-between border border-[#111110]/14 bg-white hover:border-[#D4A86A]">
                   <div>
-                    <div className="aspect-[16/10] overflow-hidden bg-[#0C0C0B]">
+                    <div className="relative aspect-[16/10] overflow-hidden bg-[#0C0C0B]">
+                      <PendingPhotoTag
+                        label={`FOTO PROVISIONAL · Foto real de ${item.title.es}`}
+                        position="top-left"
+                      />
                       <img
                         src={item.image}
                         alt={item.title[locale]}
@@ -66,7 +71,11 @@ export function ExperienciasVerdesView() {
       <section className="obsidian-surface py-20 sm:py-28">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-6">
+            <div className="relative lg:col-span-6">
+              <PendingPhotoTag
+                label="FOTO PROVISIONAL · Foto real de cocina consciente y kombuchas"
+                position="top-left"
+              />
               <ParallaxPhoto
                 src="/images/amas/conscious-dining-kombucha.webp"
                 alt="Alimentación consciente y cata de kombuchas Hotel Amas"
@@ -86,8 +95,8 @@ export function ExperienciasVerdesView() {
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-[#F6F2EA]/78">
                 {locale === 'es'
-                  ? 'Durante el retiro CONEXIÓN · RENUEVA compartimos dos talleres prácticos de cocina saludable, degustación gastronómica, cena especial sensorial de cierre y cata de kombuchas artesanales, además de nuestro rincón de pausa con hamacas, mantas y journaling.'
-                  : 'Across our CONEXIÓN · RENUEVA retreat guests enjoy two hands-on cooking classes, sensory closing dinner, craft kombucha tasting, and tranquil rest corners with hammocks and journaling.'}
+                  ? 'Durante la Experiencia de Conexión compartimos dos talleres prácticos de cocina saludable, degustación gastronómica, cena especial sensorial de cierre y cata de kombuchas artesanales, además de nuestro rincón de pausa con hamacas, mantas y journaling.'
+                  : 'Across our Connection Experience guests enjoy two hands-on cooking classes, sensory closing dinner, craft kombucha tasting, and tranquil rest corners with hammocks and journaling.'}
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <LuxuryButton

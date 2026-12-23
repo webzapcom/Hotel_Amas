@@ -9,6 +9,8 @@ import { useStore } from '@/context/StoreContext';
 import { getCopy } from '@/data/i18n';
 import { buildWhatsAppUrl } from '@/lib/format';
 import { LuxuryButton } from '@/components/LuxuryButton';
+import { ClientReviewBanner } from '@/components/ClientPendingMarker';
+import { SeasonalBanner } from '@/components/SeasonalDecorations';
 
 const NAV_ROUTES = [
   { href: '/retiro-conexion', es: 'Experiencia 5D', en: '5D Experience', descEs: 'Experiencia de Conexión (5 días / 4 noches)', descEn: 'Connection Experience (5 days / 4 nights)' },
@@ -84,7 +86,6 @@ export function Navbar() {
     }
   };
 
-  const hasBanner = settings.bannerEnabled || settings.decorationTheme !== 'none';
   const waUrl = buildWhatsAppUrl(
     settings.contactWhatsapp,
     locale === 'es'
@@ -116,14 +117,18 @@ export function Navbar() {
       </AnimatePresence>
 
       <header
-        className={`fixed inset-x-0 z-40 transition-colors duration-300 ${
-          hasBanner && !scrolled ? 'top-[35px]' : 'top-0'
-        } ${
+        className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
           scrolled
             ? 'bg-[#0C0C0B]/98 backdrop-blur-md border-b border-[#F6F2EA]/14 shadow-[0_8px_28px_rgba(0,0,0,0.35)]'
-            : 'bg-gradient-to-b from-[#0C0C0B]/88 via-[#0C0C0B]/48 to-transparent border-b border-[#F6F2EA]/10'
+            : 'bg-gradient-to-b from-[#0C0C0B]/92 via-[#0C0C0B]/60 to-transparent border-b border-[#F6F2EA]/10'
         }`}
       >
+        {!scrolled && (
+          <>
+            <ClientReviewBanner />
+            <SeasonalBanner />
+          </>
+        )}
         <div className="mx-auto flex h-[64px] max-w-[1440px] items-center justify-between gap-2 px-3 sm:h-[74px] sm:gap-4 sm:px-6 lg:px-8 xl:px-10">
           {/* Hotel Amas Brand Wordmark */}
           <Link

@@ -20,6 +20,11 @@ import { BRAND_QUOTES, RETREAT_CONEXION_DAYS } from '@/data/seed';
 import { buildWhatsAppUrl, formatMoney } from '@/lib/format';
 import { SubpageHero } from '@/components/SubpageHero';
 import { ActivityDetailModal } from '@/components/ActivityDetailModal';
+import {
+  PendingInlineText,
+  PendingPhotoTag,
+  PendingSectionNotice,
+} from '@/components/ClientPendingMarker';
 import { EASE_OUT, HorizontalRuleReveal, SPRING_SNAPPY } from '@/components/MotionPrimitives';
 import type { Activity, ActivityCategory } from '@/types/amas';
 
@@ -231,6 +236,18 @@ export function ActivitiesCatalogView() {
 
       <section className="bg-[#F6F2EA] py-12 text-[#111110] sm:py-16 lg:py-20">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
+          {activeActivities.some((a) => a.priceCop === null || a.priceCop <= 0) && (
+            <PendingSectionNotice
+              className="mb-8"
+              title="FALTA INFORMACIÓN DEL CLIENTE EN SERVICIOS ADICIONALES"
+              items={[
+                'Tarifa oficial en COP de cada uno de los 22 servicios (y tarifa adicional cuando Terapia de Contraste Grupal pasa de 15 a 30 personas).',
+                'Fotos reales con luz de día de cada espacio: piscinas termales, jacuzzis con infusión herbal, sauna, turco, tinas de hielo, camillas Ceragem, luz infrarroja, cabina de masajes/facial, yoga y caminatas.',
+                'Confirmar horarios exactos de apertura/cierre de los servicios que hoy figuran como "Según turnos diarios".',
+              ]}
+            />
+          )}
+
           {/* ================================================================
               SINGLE-BAND ARCHITECTURAL FINDER (CLEAN, LOW-NOISE, INSTANT)
              ================================================================ */}
@@ -451,9 +468,16 @@ export function ActivitiesCatalogView() {
                               </div>
 
                               <div className="flex shrink-0 items-center gap-3">
-                                <span className="hidden text-xs font-semibold text-[#1D5E52] tabular-nums-strict sm:inline">
-                                  {formatMoney(act.priceCop, currency, settings.copPerUsd, locale)}
-                                </span>
+                                {act.priceCop !== null && act.priceCop > 0 ? (
+                                  <span className="hidden text-xs font-semibold text-[#1D5E52] tabular-nums-strict sm:inline">
+                                    {formatMoney(act.priceCop, currency, settings.copPerUsd, locale)}
+                                  </span>
+                                ) : (
+                                  <PendingInlineText
+                                    text="FALTA TARIFA"
+                                    className="hidden sm:inline-flex"
+                                  />
+                                )}
                                 <ArrowRight
                                   className={`h-4 w-4 transition-transform duration-200 ${
                                     isSelected
@@ -482,10 +506,14 @@ export function ActivitiesCatalogView() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={reduceMotion ? { opacity: 0 } : { opacity: 0.25, y: -6 }}
                       transition={{ duration: 0.24, ease: EASE_OUT }}
-                      className="max-h-[calc(100dvh-152px)] overflow-y-auto border border-[#111110]/14 bg-white shadow-[0_24px_60px_-24px_rgba(17,17,16,0.18)]"
+                      className="max-h-[calc(100dvh-196px)] overflow-y-auto border border-[#111110]/14 bg-white shadow-[0_24px_60px_-24px_rgba(17,17,16,0.18)]"
                     >
                       {/* Live Photo Header */}
                       <div className="relative aspect-[16/8.5] w-full overflow-hidden bg-[#0C0C0B]">
+                        <PendingPhotoTag
+                          label={`FOTO PROVISIONAL · Enviar foto real de ${activeStageActivity.name.es}`}
+                          position="top-left"
+                        />
                         <img
                           src={activeStageActivity.image}
                           alt={activeStageActivity.name[locale]}
@@ -506,20 +534,24 @@ export function ActivitiesCatalogView() {
                             {locale === 'es' ? 'Tarifa' : 'Rate'}
                           </span>
                           <div className="text-right">
-                            <p className="text-base font-semibold text-[#1D5E52] tabular-nums-strict">
-                              {formatMoney(
-                                activeStageActivity.priceCop,
-                                currency,
-                                settings.copPerUsd,
-                                locale
-                              )}
-                            </p>
                             {activeStageActivity.priceCop !== null &&
-                              activeStageActivity.priceCop > 0 && (
+                            activeStageActivity.priceCop > 0 ? (
+                              <>
+                                <p className="text-base font-semibold text-[#1D5E52] tabular-nums-strict">
+                                  {formatMoney(
+                                    activeStageActivity.priceCop,
+                                    currency,
+                                    settings.copPerUsd,
+                                    locale
+                                  )}
+                                </p>
                                 <p className="text-[11px] text-[#55534D]">
                                   {activeStageActivity.priceUnit[locale]}
                                 </p>
-                              )}
+                              </>
+                            ) : (
+                              <PendingInlineText text="FALTA TARIFA (COP)" />
+                            )}
                           </div>
                         </div>
 

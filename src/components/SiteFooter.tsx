@@ -6,6 +6,7 @@ import { Lock } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { getCopy } from '@/data/i18n';
 import { buildWhatsAppUrl } from '@/lib/format';
+import { PendingInlineText } from '@/components/ClientPendingMarker';
 
 export function SiteFooter() {
   const { locale, settings } = useStore();
@@ -23,6 +24,9 @@ export function SiteFooter() {
         <div className="grid grid-cols-1 gap-12 border-b border-[#F6F2EA]/12 pb-16 md:grid-cols-12">
           <div className="md:col-span-4">
             <p className="font-serif-editorial text-2xl tracking-[0.06em]">HOTEL AMAS</p>
+            <div className="mt-2">
+              <PendingInlineText text="FALTA LOGO OFICIAL (PNG/SVG) SI TIENEN" tone="dark" />
+            </div>
             <p className="mt-4 max-w-sm text-[14px] leading-relaxed text-[#F6F2EA]/68">
               {t.footer.tagline}
             </p>
@@ -49,9 +53,7 @@ export function SiteFooter() {
                     WhatsApp: +{settings.contactWhatsapp}
                   </a>
                 ) : (
-                  <span className="text-[#F6F2EA]/55">
-                    {locale === 'es' ? 'WhatsApp: Por confirmar (en /admin)' : 'WhatsApp: Pending (/admin)'}
-                  </span>
+                  <PendingInlineText text="FALTA WHATSAPP OFICIAL" tone="dark" />
                 )}
               </li>
               <li>
@@ -60,13 +62,18 @@ export function SiteFooter() {
                     {settings.contactEmail}
                   </a>
                 ) : (
-                  <span className="text-[#F6F2EA]/55">
-                    {locale === 'es' ? 'Correo: Por confirmar' : 'Email: Pending'}
-                  </span>
+                  <PendingInlineText text="FALTA CORREO OFICIAL" tone="dark" />
                 )}
               </li>
               <li className="text-xs leading-relaxed text-[#F6F2EA]/60">
-                {settings.contactLocation[locale]}
+                {settings.contactLocation.es.toLowerCase().includes('por confirmar') ? (
+                  <PendingInlineText text="FALTA DIRECCIÓN Y GOOGLE MAPS" tone="dark" />
+                ) : (
+                  settings.contactLocation[locale]
+                )}
+              </li>
+              <li>
+                <PendingInlineText text="FALTAN REDES SOCIALES (IG / FB / TIKTOK)" tone="dark" />
               </li>
             </ul>
           </div>

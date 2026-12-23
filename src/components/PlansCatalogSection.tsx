@@ -7,6 +7,11 @@ import { useStore } from '@/context/StoreContext';
 import { buildWhatsAppUrl, formatMoney } from '@/lib/format';
 import { MotionReveal } from '@/components/MotionPrimitives';
 import { RevealImage } from '@/components/RevealImage';
+import {
+  PendingInlineText,
+  PendingPhotoTag,
+  PendingSectionNotice,
+} from '@/components/ClientPendingMarker';
 import type { PlanCategory } from '@/types/amas';
 
 export function PlansCatalogSection() {
@@ -37,8 +42,8 @@ export function PlansCatalogSection() {
   const waHref = buildWhatsAppUrl(
     settings.contactWhatsapp,
     locale === 'es'
-      ? 'Hola Hotel Amas, quiero recibir información sobre el Retiro 5 Días o próximos planes cortos.'
-      : 'Hello Hotel Amas, I would like information about the 5-Day Retreat or upcoming short plans.'
+      ? 'Hola Hotel Amas, quiero recibir información sobre la Experiencia de Conexión (5 días) o próximos planes cortos.'
+      : 'Hello Hotel Amas, I would like information about the 5-Day Connection Experience or upcoming short plans.'
   );
   const isExternalWa = waHref.startsWith('http');
 
@@ -96,6 +101,10 @@ export function PlansCatalogSection() {
                 <span className="absolute left-5 top-5 border border-[#D4A86A]/55 bg-[#0C0C0B]/82 px-3.5 py-1.5 text-[11px] font-medium text-[#EBD2A8] backdrop-blur-sm">
                   {flagshipPlan.badge[locale]}
                 </span>
+                <PendingPhotoTag
+                  label="FOTO PROVISIONAL · Enviar foto real de Experiencia de Conexión"
+                  position="bottom-left"
+                />
               </div>
 
             <div className="flex flex-col justify-between p-6 sm:p-10 lg:col-span-7">
@@ -118,11 +127,15 @@ export function PlansCatalogSection() {
                   </div>
 
                   <div className="text-left sm:text-right">
-                    <p className="text-lg font-semibold text-[#1D5E52] tabular-nums-strict">
-                      {formatMoney(flagshipPlan.priceCop, currency, settings.copPerUsd, locale)}
-                    </p>
-                    {flagshipPlan.priceCop !== null && flagshipPlan.priceCop > 0 && (
-                      <p className="text-[11px] text-[#55534D]">{flagshipPlan.priceUnit[locale]}</p>
+                    {flagshipPlan.priceCop !== null && flagshipPlan.priceCop > 0 ? (
+                      <>
+                        <p className="text-lg font-semibold text-[#1D5E52] tabular-nums-strict">
+                          {formatMoney(flagshipPlan.priceCop, currency, settings.copPerUsd, locale)}
+                        </p>
+                        <p className="text-[11px] text-[#55534D]">{flagshipPlan.priceUnit[locale]}</p>
+                      </>
+                    ) : (
+                      <PendingInlineText text="FALTA TARIFA OFICIAL (COP)" />
                     )}
                   </div>
                 </div>
@@ -293,6 +306,15 @@ export function PlansCatalogSection() {
               )}
             </div>
           </div>
+
+          <PendingSectionNotice
+            className="mt-6"
+            title="FALTA DEFINIR SI QUIEREN ACTIVAR PLANES CORTOS Y MEDIOS DE PAGO"
+            items={[
+              'Si desean publicar pasadías (1 día), escapadas de fin de semana (2D/1N) o combos (ej. Jacuzzi + Masaje), enviar: nombre del plan, duración, qué incluye, foto real y tarifa en COP.',
+              'Confirmar medios de pago aceptados y porcentaje de anticipo para reservar cualquier plan.',
+            ]}
+          />
         </MotionReveal>
       </div>
     </section>

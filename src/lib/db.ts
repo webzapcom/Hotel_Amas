@@ -47,8 +47,16 @@ function hydrateDb(parsed: Partial<HotelAmasDB>): HotelAmasDB {
     return p;
   });
 
+  const mergedSettings = { ...INITIAL_DB.settings, ...(parsed.settings ?? {}) };
+  if (mergedSettings.contactHours?.es?.startsWith('Retiros 5D/4N')) {
+    mergedSettings.contactHours = INITIAL_DB.settings.contactHours;
+  }
+  if (mergedSettings.bannerText?.es?.includes('Retiro CONEXIÓN')) {
+    mergedSettings.bannerText = INITIAL_DB.settings.bannerText;
+  }
+
   return {
-    settings: { ...INITIAL_DB.settings, ...(parsed.settings ?? {}) },
+    settings: mergedSettings,
     plans,
     activities:
       Array.isArray(parsed.activities) && parsed.activities.length > 0

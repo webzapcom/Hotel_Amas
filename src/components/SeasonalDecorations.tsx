@@ -26,8 +26,8 @@ const BANNER_CONFIG: Record<
   christmas: {
     bannerBg: 'linear-gradient(90deg, #06130D 0%, #8F1E2C 50%, #06130D 100%)',
     border: 'rgba(230, 195, 115, 0.55)',
-    labelEs: 'Navidad en Hotel Amas · Retiros de renovación, termales e infusiones cálidas',
-    labelEn: 'Christmas at Hotel Amas · Renewal retreats, thermal pools & warm herbal rituals',
+    labelEs: 'Navidad en Hotel Amas · Experiencia de Conexión, termales e infusiones cálidas',
+    labelEn: 'Christmas at Hotel Amas · Connection Experience, thermal pools & warm herbal rituals',
   },
   halloween: {
     bannerBg: 'linear-gradient(90deg, #0B0713 0%, #63220E 50%, #0B0713 100%)',
@@ -44,8 +44,8 @@ const BANNER_CONFIG: Record<
   newyear: {
     bannerBg: 'linear-gradient(90deg, #06070C 0%, #3F2F11 50%, #06070C 100%)',
     border: 'rgba(236, 198, 105, 0.62)',
-    labelEs: 'Celebración de Fin de Año · Retiro de renovación para comenzar el año en equilibrio',
-    labelEn: 'New Year’s Celebration · Renewal retreat to begin the year balanced',
+    labelEs: 'Celebración de Fin de Año · Experiencia de Conexión para comenzar el año en equilibrio',
+    labelEn: 'New Year’s Celebration · Connection Experience to begin the year balanced',
   },
   mothersday: {
     bannerBg: 'linear-gradient(90deg, #150D15 0%, #682848 50%, #150D15 100%)',

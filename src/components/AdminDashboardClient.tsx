@@ -833,7 +833,7 @@ export function AdminDashboardClient({
               Control integral de Hotel Amas desde una consola clara y rápida.
             </p>
             <p className="mt-2 text-sm text-[#F6F2EA]/80">
-              Retiro CONEXIÓN · RENUEVA (5D/4N), 22 Actividades Individuales, Reservas y Google Sheets.
+              Experiencia de Conexión (5D/4N), 22 Servicios Adicionales, Reservas y Google Sheets.
             </p>
           </div>
         </div>
@@ -1236,7 +1236,7 @@ export function AdminDashboardClient({
                               ? 'Actividad'
                               : r.itemType === 'event'
                               ? 'Evento'
-                              : 'Retiro / Plan'}
+                              : 'Experiencia / Plan'}
                           </span>
                           <span
                             className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${

@@ -1,17 +1,27 @@
 'use client';
 
 import React from 'react';
-import { Clock, Mail, MapPin, MessageCircle, ShieldCheck } from 'lucide-react';
+import { Clock, CreditCard, Mail, MapPin, MessageCircle, Share2, ShieldCheck } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { BRAND_QUOTES, RETREAT_CYCLES } from '@/data/seed';
 import { buildWhatsAppUrl } from '@/lib/format';
 import { SubpageHero } from '@/components/SubpageHero';
 import { LuxuryButton } from '@/components/LuxuryButton';
+import {
+  PendingInlineText,
+  PendingSectionNotice,
+} from '@/components/ClientPendingMarker';
 
 export function ContactoView() {
   const { locale, settings, openBooking } = useStore();
 
   const hasWhatsapp = Boolean((settings.contactWhatsapp || '').replace(/[^0-9]/g, ''));
+  const hasEmail = Boolean((settings.contactEmail || '').trim());
+  const hasMaps = Boolean((settings.contactMapsUrl || '').trim());
+  const hasRealLocation =
+    Boolean(settings.contactLocation.es) &&
+    !settings.contactLocation.es.toLowerCase().includes('por confirmar');
+
   const waUrl = buildWhatsAppUrl(
     settings.contactWhatsapp,
     locale === 'es'
@@ -23,7 +33,7 @@ export function ContactoView() {
     locale === 'es'
       ? [
           {
-            q: '¿Cuáles son los días de entrada del Retiro CONEXIÓN · RENUEVA (5D/4N)?',
+            q: '¿Cuáles son los días de entrada de la Experiencia de Conexión (5D/4N)?',
             a: 'Contamos con tres ciclos semanales: Lunes a Viernes, Martes a Sábado y Jueves a Lunes. El ingreso (check-in) del Día 1 es a las 2:00 p. m. y la salida (check-out) del Día 5 es a las 12:00 m.',
           },
           {
@@ -45,7 +55,7 @@ export function ContactoView() {
         ]
       : [
           {
-            q: 'What are the weekly entry cycles for the 5-Day / 4-Night Retreat?',
+            q: 'What are the weekly entry cycles for the 5-Day / 4-Night Connection Experience?',
             a: 'We operate three weekly check-in cycles: Monday to Friday, Tuesday to Saturday, and Thursday to Monday. Day 1 check-in is at 2:00 p.m. and Day 5 check-out is at 12:00 p.m.',
           },
           {
@@ -74,106 +84,141 @@ export function ContactoView() {
         crumbEn="Contact & Protocols"
         titleEs="Atención, horarios y protocolos"
         titleEn="Concierge, schedules & safety"
-        subtitleEs="Coordina tu ciclo del Retiro 5D/4N o tu turno para terapias individuales en Hotel Amas."
-        subtitleEn="Schedule your 5-Day Retreat cycle or individual therapy slots at Hotel Amas."
+        subtitleEs="Coordina tu ciclo de la Experiencia de Conexión (5D/4N) o tu turno para servicios adicionales en Hotel Amas."
+        subtitleEn="Schedule your 5-Day Connection Experience cycle or individual service slots at Hotel Amas."
       />
 
-      <section className="bg-[#F6F2EA] py-20 text-[#111110] sm:py-28">
+      <section className="bg-[#F6F2EA] py-16 text-[#111110] sm:py-24">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            {/* Contact Channels Card (Editable from /admin) */}
-            <div className="border border-[#111110]/14 bg-white p-8 lg:col-span-5">
-              <h2 className="font-serif-editorial text-3xl text-[#111110]">
-                {locale === 'es' ? 'Canales de atención' : 'Direct channels'}
-              </h2>
+            {/* Contact Channels Card */}
+            <div className="space-y-6 lg:col-span-5">
+              <div className="border border-[#111110]/14 bg-white p-7 sm:p-8">
+                <h2 className="font-serif-editorial text-3xl text-[#111110]">
+                  {locale === 'es' ? 'Canales de atención' : 'Direct channels'}
+                </h2>
 
-              <div className="mt-6 space-y-5 text-sm">
-                <div className="flex items-start gap-3">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#1D5E52]" />
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#55534D]">
-                      {locale === 'es' ? 'Ubicación' : 'Location'}
-                    </p>
-                    <p className="mt-1 text-[#111110]">{settings.contactLocation[locale]}</p>
-                    {settings.contactMapsUrl && (
-                      <a
-                        href={settings.contactMapsUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-1 inline-block text-xs font-semibold text-[#1D5E52] underline"
-                      >
-                        {locale === 'es' ? 'Abrir en Google Maps →' : 'Open in Google Maps →'}
-                      </a>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#1D5E52]" />
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#55534D]">
-                      {locale === 'es' ? 'Horarios y Ciclos' : 'Hours & Retreat Cycles'}
-                    </p>
-                    <p className="mt-1 text-[#111110]">{settings.contactHours[locale]}</p>
-                    <p className="mt-1 text-xs text-[#55534D]">
-                      {RETREAT_CYCLES.map((c) => c[locale]).join(' · ')}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#1D5E52]" />
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#55534D]">
-                      WhatsApp Oficial
-                    </p>
-                    {hasWhatsapp ? (
-                      <a
-                        href={waUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-1 inline-block font-semibold text-[#1D5E52] hover:underline tabular-nums-strict"
-                      >
-                        +{settings.contactWhatsapp}
-                      </a>
-                    ) : (
-                      <p className="mt-1 text-xs text-[#55534D]">
-                        {locale === 'es'
-                          ? 'Por configurar desde /admin → Contacto & Google Sheets'
-                          : 'To be configured in /admin → Contact & Google Sheets'}
+                <div className="mt-6 space-y-5 text-sm">
+                  <div className="flex items-start gap-3">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#1D5E52]" />
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#55534D]">
+                        {locale === 'es' ? 'Ubicación exacta' : 'Exact location'}
                       </p>
-                    )}
+                      {hasRealLocation ? (
+                        <p className="text-[#111110]">{settings.contactLocation[locale]}</p>
+                      ) : (
+                        <PendingInlineText text="FALTA DIRECCIÓN EXACTA, VEREDA Y MUNICIPIO" />
+                      )}
+                      {hasMaps ? (
+                        <a
+                          href={settings.contactMapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block text-xs font-semibold text-[#1D5E52] underline"
+                        >
+                          {locale === 'es' ? 'Abrir en Google Maps →' : 'Open in Google Maps →'}
+                        </a>
+                      ) : (
+                        <div>
+                          <PendingInlineText text="FALTA ENLACE DE GOOGLE MAPS / WAZE" />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#1D5E52]" />
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#55534D]">
+                        {locale === 'es' ? 'Horarios y Ciclos' : 'Hours & Experience Cycles'}
+                      </p>
+                      <p className="mt-1 text-[#111110]">{settings.contactHours[locale]}</p>
+                      <p className="mt-1 text-xs text-[#55534D]">
+                        {RETREAT_CYCLES.map((c) => c[locale]).join(' · ')}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#1D5E52]" />
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#55534D]">
+                        WhatsApp Oficial
+                      </p>
+                      {hasWhatsapp ? (
+                        <a
+                          href={waUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1 inline-block font-semibold text-[#1D5E52] hover:underline tabular-nums-strict"
+                        >
+                          +{settings.contactWhatsapp}
+                        </a>
+                      ) : (
+                        <div className="mt-1">
+                          <PendingInlineText text="FALTA NÚMERO OFICIAL DE WHATSAPP PARA VENTAS" />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#1D5E52]" />
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#55534D]">
+                        {locale === 'es' ? 'Correo Electrónico' : 'Email'}
+                      </p>
+                      {hasEmail ? (
+                        <p className="mt-1 text-[#111110]">{settings.contactEmail}</p>
+                      ) : (
+                        <div className="mt-1">
+                          <PendingInlineText text="FALTA CORREO OFICIAL DE RESERVAS" />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <Share2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1D5E52]" />
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#55534D]">
+                        {locale === 'es' ? 'Redes Sociales Oficiales' : 'Official Social Media'}
+                      </p>
+                      <div className="mt-1">
+                        <PendingInlineText text="FALTAN LINKS DE INSTAGRAM / FACEBOOK / TIKTOK" />
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3">
-                  <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#1D5E52]" />
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#55534D]">
-                      {locale === 'es' ? 'Correo Electrónico' : 'Email'}
-                    </p>
-                    <p className="mt-1 text-[#111110]">
-                      {settings.contactEmail ||
-                        (locale === 'es' ? 'Por configurar desde /admin' : 'Pending in /admin')}
-                    </p>
-                  </div>
+                <div className="mt-8 flex flex-wrap gap-3 border-t border-[#111110]/10 pt-6">
+                  <LuxuryButton
+                    variant="primary"
+                    size="md"
+                    onClick={() => openBooking({ kind: 'plan', id: 'retiro-conexion-renueva', adults: 1 })}
+                  >
+                    {locale === 'es' ? 'Solicitar reserva web' : 'Submit booking request'}
+                  </LuxuryButton>
                 </div>
               </div>
 
-              <div className="mt-8 flex flex-wrap gap-3 border-t border-[#111110]/10 pt-6">
-                <LuxuryButton
-                  variant="primary"
-                  size="md"
-                  onClick={() => openBooking({ kind: 'plan', id: 'retiro-conexion-renueva', adults: 1 })}
-                >
-                  {locale === 'es' ? 'Solicitar reserva web' : 'Submit booking request'}
-                </LuxuryButton>
+              {/* Reserved Space for Interactive Map & Directions */}
+              <div className="border-2 border-dashed border-[#DC2626] bg-[#FEF2F2] p-6">
+                <p className="text-xs font-extrabold uppercase tracking-[0.08em] text-[#B91C1C]">
+                  ESPACIO RESERVADO · MAPA INTERACTIVO Y CÓMO LLEGAR
+                </p>
+                <p className="mt-2 text-xs font-medium leading-relaxed text-[#7F1D1D]">
+                  Falta el pin exacto de Google Maps y una breve indicación de ruta (distancia en
+                  minutos desde Bogotá o municipio cercano, peajes y parqueadero disponible) para
+                  incrustar el mapa aquí.
+                </p>
               </div>
             </div>
 
-            {/* FAQs & Safety Protocol */}
+            {/* FAQs, Payment Policies & Safety Protocol */}
             <div className="space-y-6 lg:col-span-7">
-              <div className="border border-[#111110]/14 bg-white p-8">
+              <div className="border border-[#111110]/14 bg-white p-7 sm:p-8">
                 <h2 className="font-serif-editorial text-3xl text-[#111110]">
                   {locale === 'es' ? 'Preguntas frecuentes y operación' : 'Frequently asked questions'}
                 </h2>
@@ -185,6 +230,28 @@ export function ContactoView() {
                     </div>
                   ))}
                 </div>
+              </div>
+
+              {/* Payment & Booking Policies Pending */}
+              <div className="border border-[#111110]/14 bg-white p-7 sm:p-8">
+                <div className="flex items-center gap-2 text-[#1D5E52]">
+                  <CreditCard className="h-4 w-4" />
+                  <h2 className="font-serif-editorial text-2xl text-[#111110]">
+                    {locale === 'es'
+                      ? 'Medios de pago, políticas y recomendaciones'
+                      : 'Payment methods, policies & packing guide'}
+                  </h2>
+                </div>
+                <PendingSectionNotice
+                  className="mt-4"
+                  title="FALTA CONFIRMAR ESTOS PUNTOS CLAVE ANTES DE VENDER"
+                  items={[
+                    'Medios de pago oficiales (Nequi, transferencia Bancolombia, tarjetas, datáfono, link de pago) y % de anticipo para confirmar reserva.',
+                    'Política de cancelación, reembolsos y reprogramación de fechas.',
+                    'Política de niños, mascotas (pet-friendly o no) y parqueadero.',
+                    'Lista oficial de qué debe llevar cada huésped (traje de baño, gorro, ropa cómoda, abrigo, sandalias antideslizantes).',
+                  ]}
+                />
               </div>
 
               <div className="flex items-start gap-3 border border-[#1D5E52]/30 bg-[#EFF7F5] p-6 text-xs leading-relaxed text-[#143D35]">

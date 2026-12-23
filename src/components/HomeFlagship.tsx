@@ -11,6 +11,11 @@ import { LuxuryButton } from '@/components/LuxuryButton';
 import { RevealImage } from '@/components/RevealImage';
 import { ActivityDetailModal } from '@/components/ActivityDetailModal';
 import {
+  PendingInlineText,
+  PendingPhotoTag,
+  PendingSectionNotice,
+} from '@/components/ClientPendingMarker';
+import {
   EASE_LUXURY,
   EASE_OUT,
   HorizontalRuleReveal,
@@ -107,7 +112,13 @@ export function HomeFlagship() {
           <div className="absolute inset-0 bg-gradient-to-r from-[#0C0C0B]/80 via-[#0C0C0B]/35 to-transparent" />
         </div>
 
-        <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 pb-12 pt-36 sm:px-10 sm:pb-16">
+        <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 pb-20 pt-36 sm:px-10 sm:pb-24">
+          <div className="mb-5">
+            <PendingPhotoTag
+              label={`FOTO PROVISIONAL · Enviar foto real de día (${currentHero.esLabel}) en horizontal`}
+              position="inline"
+            />
+          </div>
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-9">
               <h1 className="font-serif-editorial text-[42px] min-[400px]:text-[48px] font-normal leading-[0.98] tracking-[-0.03em] text-[#F6F2EA] sm:text-[72px] lg:text-[92px] text-balance">
@@ -226,7 +237,11 @@ export function HomeFlagship() {
           <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
               {/* Left Photograph */}
-              <div className="lg:col-span-5">
+              <div className="relative lg:col-span-5">
+                <PendingPhotoTag
+                  label="FOTO PROVISIONAL · Enviar foto real vertical de Hotel Amas / Experiencia 5D"
+                  position="top-left"
+                />
                 <Link href="/retiro-conexion" className="block">
                   <RevealImage
                     src={retreatPlan.image}
@@ -249,11 +264,15 @@ export function HomeFlagship() {
                     </p>
                   </div>
                   <div className="text-left sm:text-right">
-                    <p className="text-base font-semibold text-[#1D5E52] tabular-nums-strict">
-                      {formatMoney(retreatPlan.priceCop, currency, settings.copPerUsd, locale)}
-                    </p>
-                    {retreatPlan.priceCop !== null && retreatPlan.priceCop > 0 && (
-                      <p className="text-xs text-[#55534D]">{retreatPlan.priceUnit[locale]}</p>
+                    {retreatPlan.priceCop !== null && retreatPlan.priceCop > 0 ? (
+                      <>
+                        <p className="text-base font-semibold text-[#1D5E52] tabular-nums-strict">
+                          {formatMoney(retreatPlan.priceCop, currency, settings.copPerUsd, locale)}
+                        </p>
+                        <p className="text-xs text-[#55534D]">{retreatPlan.priceUnit[locale]}</p>
+                      </>
+                    ) : (
+                      <PendingInlineText text="FALTA TARIFA OFICIAL (COP)" />
                     )}
                   </div>
                 </div>
@@ -348,6 +367,73 @@ export function HomeFlagship() {
       )}
 
       {/* ====================================================================
+          2B. ALOJAMIENTO Y HABITACIONES (ESPACIO ESENCIAL PARA VENDER 4 NOCHES)
+         ==================================================================== */}
+      <section className="border-t border-[#111110]/12 bg-[#FAF8F4] py-20 text-[#111110] sm:py-24">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
+          <div className="flex flex-col gap-4 pb-8 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <h2 className="font-serif-editorial text-[34px] font-normal leading-[1.04] tracking-[-0.02em] text-[#111110] sm:text-[50px]">
+                {locale === 'es' ? 'Alojamiento y habitaciones' : 'Rooms & accommodation'}
+              </h2>
+              <p className="mt-2.5 text-[15px] leading-relaxed text-[#55534D]">
+                {locale === 'es'
+                  ? 'Espacio clave para que el huésped conozca dónde descansará durante las 4 noches de su estadía.'
+                  : 'Dedicated space showing where guests rest across their 4-night stay.'}
+              </p>
+            </div>
+            <PendingInlineText text="SECCIÓN PENDIENTE DE FOTOS E INFO REAL" />
+          </div>
+
+          <PendingSectionNotice
+            title="FALTA INFORMACIÓN DEL CLIENTE PARA ESTA SECCIÓN (IMPRESCINDIBLE PARA VENDER HOSPEDAJE)"
+            items={[
+              'Tipos de habitación disponibles (ej. Sencilla, Doble, Suite o Cabaña) y nombre de cada categoría.',
+              '3 a 4 fotos reales con luz de día de cada habitación, baño y vista exterior.',
+              'Capacidad por habitación, tipo de cama y amenidades incluidas (Wi-Fi, agua caliente, balcón, etc.).',
+              'Confirmar si las tarifas de la Experiencia de Conexión varían según acomodación sencilla o doble.',
+            ]}
+          />
+
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {[
+              {
+                title: 'Categoría 1 · Ej. Habitación Estándar',
+                detail: 'Falta foto real de habitación + cama + baño y capacidad máxima.',
+              },
+              {
+                title: 'Categoría 2 · Ej. Habitación Doble / Pareja',
+                detail: 'Falta foto real con luz de día + amenidades incluidas.',
+              },
+              {
+                title: 'Categoría 3 · Ej. Suite / Cabaña (si aplica)',
+                detail: 'Falta foto real + diferencia frente a las demás habitaciones.',
+              },
+            ].map((room) => (
+              <div
+                key={room.title}
+                className="flex flex-col justify-between border-2 border-dashed border-[#DC2626]/55 bg-white p-6"
+              >
+                <div>
+                  <div className="flex aspect-[16/10] items-center justify-center border border-dashed border-[#DC2626]/50 bg-[#FEF2F2] p-4 text-center">
+                    <span className="text-xs font-bold uppercase tracking-[0.06em] text-[#B91C1C]">
+                      Espacio reservado para foto real de habitación
+                    </span>
+                  </div>
+                  <h3 className="mt-4 font-serif-editorial text-2xl text-[#111110]">
+                    {room.title}
+                  </h3>
+                  <p className="mt-2 text-xs font-semibold leading-relaxed text-[#B91C1C]">
+                    {room.detail}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ====================================================================
           3. INTERACTIVE STANDALONE ACTIVITIES INDEX (BASALT)
          ==================================================================== */}
       <section className="bg-[#0C0C0B] py-20 text-[#F6F2EA] sm:py-28">
@@ -410,6 +496,10 @@ export function HomeFlagship() {
                   onClick={() => setPreviewActivity(activePreviewCard)}
                   className="group relative block aspect-[4/3.2] w-full overflow-hidden border border-[#F6F2EA]/14 bg-[#141413] text-left cursor-pointer"
                 >
+                  <PendingPhotoTag
+                    label={`FOTO PROVISIONAL · Enviar foto real de ${activePreviewCard.name.es}`}
+                    position="top-left"
+                  />
                   <AnimatePresence mode="wait">
                     <motion.img
                       key={activePreviewCard.id}
@@ -480,9 +570,17 @@ export function HomeFlagship() {
                       </div>
 
                       <div className="relative z-10 flex shrink-0 items-center gap-2.5">
-                        <span className="mr-1 hidden text-xs font-medium text-[#EBD2A8] tabular-nums-strict md:inline">
-                          {formatMoney(act.priceCop, currency, settings.copPerUsd, locale)}
-                        </span>
+                        {act.priceCop !== null && act.priceCop > 0 ? (
+                          <span className="mr-1 hidden text-xs font-medium text-[#EBD2A8] tabular-nums-strict md:inline">
+                            {formatMoney(act.priceCop, currency, settings.copPerUsd, locale)}
+                          </span>
+                        ) : (
+                          <PendingInlineText
+                            text="FALTA TARIFA"
+                            tone="dark"
+                            className="mr-1 hidden md:inline-flex"
+                          />
+                        )}
                         <button
                           type="button"
                           onClick={(e) => {
@@ -549,27 +647,91 @@ export function HomeFlagship() {
             </MotionReveal>
 
             <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 lg:col-span-7">
-              <ParallaxPhoto
-                src="/images/amas/conscious-dining-kombucha.webp"
-                alt={
-                  locale === 'es'
-                    ? 'Talleres de cocina consciente y cata de kombuchas en Hotel Amas'
-                    : 'Conscious cooking workshops and kombucha tasting at Hotel Amas'
-                }
-                offset={14}
-                className="aspect-[4/5] w-full border border-[#111110]/12 bg-white"
-              />
-              <ParallaxPhoto
-                src="/images/amas/forest-walk-firepit.webp"
-                alt={
-                  locale === 'es'
-                    ? 'Caminatas junto a la represa y fogata nocturna en Hotel Amas'
-                    : 'Reservoir walks and evening firepit at Hotel Amas'
-                }
-                offset={20}
-                className="aspect-[4/5] w-full border border-[#111110]/12 bg-white sm:mt-10"
-              />
+              <div className="relative">
+                <PendingPhotoTag
+                  label="FOTO PROVISIONAL · Foto real de cocina consciente y kombuchas"
+                  position="top-left"
+                />
+                <ParallaxPhoto
+                  src="/images/amas/conscious-dining-kombucha.webp"
+                  alt={
+                    locale === 'es'
+                      ? 'Talleres de cocina consciente y cata de kombuchas en Hotel Amas'
+                      : 'Conscious cooking workshops and kombucha tasting at Hotel Amas'
+                  }
+                  offset={14}
+                  className="aspect-[4/5] w-full border border-[#111110]/12 bg-white"
+                />
+              </div>
+              <div className="relative sm:mt-10">
+                <PendingPhotoTag
+                  label="FOTO PROVISIONAL · Foto real de represa, caminatas y fogata"
+                  position="top-left"
+                />
+                <ParallaxPhoto
+                  src="/images/amas/forest-walk-firepit.webp"
+                  alt={
+                    locale === 'es'
+                      ? 'Caminatas junto a la represa y fogata nocturna en Hotel Amas'
+                      : 'Reservoir walks and evening firepit at Hotel Amas'
+                  }
+                  offset={20}
+                  className="aspect-[4/5] w-full border border-[#111110]/12 bg-white"
+                />
+              </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ====================================================================
+          4B. PRUEBA SOCIAL — TESTIMONIOS Y RESEÑAS REALES (CLAVE PARA VENDER)
+         ==================================================================== */}
+      <section className="border-t border-[#111110]/12 bg-white py-20 text-[#111110] sm:py-24">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
+          <div className="flex flex-col gap-4 pb-8 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <h2 className="font-serif-editorial text-[34px] font-normal leading-[1.04] tracking-[-0.02em] text-[#111110] sm:text-[48px]">
+                {locale === 'es'
+                  ? 'Opiniones reales de huéspedes'
+                  : 'Real guest reviews'}
+              </h2>
+              <p className="mt-2 text-sm text-[#55534D]">
+                {locale === 'es'
+                  ? 'Las reseñas verificadas son uno de los factores que más aumentan la confianza antes de reservar.'
+                  : 'Verified guest stories build trust before booking.'}
+              </p>
+            </div>
+            <PendingInlineText text="FALTA INFORMACIÓN DEL CLIENTE" />
+          </div>
+
+          <PendingSectionNotice
+            title="FALTA ENTREGAR TESTIMONIOS REALES Y ENLACE DE GOOGLE REVIEWS"
+            items={[
+              'Enviar 3 a 5 comentarios reales de clientes (nombre, ciudad opcional y qué experiencia vivieron en Hotel Amas).',
+              'Compartir el enlace oficial de la ficha de Google Maps / Google Reviews para enlazar la calificación real.',
+              'Opcional: 1 o 2 fotos reales de huéspedes o grupos disfrutando las zonas (con su permiso).',
+            ]}
+          />
+
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {[1, 2, 3].map((slot) => (
+              <div
+                key={slot}
+                className="border-2 border-dashed border-[#DC2626]/45 bg-[#FEF2F2]/50 p-6"
+              >
+                <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#B91C1C]">
+                  Testimonio real #{slot} — Pendiente
+                </p>
+                <p className="mt-3 text-sm italic leading-relaxed text-[#7F1D1D]">
+                  &ldquo;Aquí irá el comentario real de un huésped contando su experiencia en los
+                  termales, terapias o los 5 días de estadía.&rdquo;
+                </p>
+                <p className="mt-4 text-xs font-semibold text-[#991B1B]">
+                  — Nombre real del huésped · Experiencia vivida
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -610,9 +772,13 @@ export function HomeFlagship() {
                     <p className="mt-1 text-sm text-[#F6F2EA]/70">{ev.subtitle[locale]}</p>
                   </div>
                   <div className="flex items-center justify-between gap-4 lg:col-span-4 lg:justify-end">
-                    <span className="font-serif-editorial text-xl text-[#EBD2A8] tabular-nums-strict">
-                      {formatMoney(ev.priceCop, currency, settings.copPerUsd, locale)}
-                    </span>
+                    {ev.priceCop !== null && ev.priceCop > 0 ? (
+                      <span className="font-serif-editorial text-xl text-[#EBD2A8] tabular-nums-strict">
+                        {formatMoney(ev.priceCop, currency, settings.copPerUsd, locale)}
+                      </span>
+                    ) : (
+                      <PendingInlineText text="FALTA TARIFA" tone="dark" />
+                    )}
                     <LuxuryButton
                       variant="gold"
                       size="sm"
@@ -651,7 +817,7 @@ export function HomeFlagship() {
                   openBooking({ kind: 'plan', id: 'retiro-conexion-renueva', adults: 1 })
                 }
               >
-                {locale === 'es' ? 'Solicitar cupo al retiro' : 'Request retreat spot'}
+                {locale === 'es' ? 'Solicitar cupo' : 'Request spot'}
               </LuxuryButton>
               <LuxuryButton href="/contacto" variant="outline-light" size="lg">
                 {locale === 'es' ? 'Contacto y protocolos' : 'Contact & protocols'}
