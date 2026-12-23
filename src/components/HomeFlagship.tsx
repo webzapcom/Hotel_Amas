@@ -13,7 +13,6 @@ import { ActivityDetailModal } from '@/components/ActivityDetailModal';
 import {
   PendingInlineText,
   PendingPhotoTag,
-  PendingSectionNotice,
 } from '@/components/ClientPendingMarker';
 import {
   EASE_LUXURY,
@@ -367,73 +366,6 @@ export function HomeFlagship() {
       )}
 
       {/* ====================================================================
-          2B. ALOJAMIENTO Y HABITACIONES (ESPACIO ESENCIAL PARA VENDER 4 NOCHES)
-         ==================================================================== */}
-      <section className="border-t border-[#111110]/12 bg-[#FAF8F4] py-20 text-[#111110] sm:py-24">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
-          <div className="flex flex-col gap-4 pb-8 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl">
-              <h2 className="font-serif-editorial text-[34px] font-normal leading-[1.04] tracking-[-0.02em] text-[#111110] sm:text-[50px]">
-                {locale === 'es' ? 'Alojamiento y habitaciones' : 'Rooms & accommodation'}
-              </h2>
-              <p className="mt-2.5 text-[15px] leading-relaxed text-[#55534D]">
-                {locale === 'es'
-                  ? 'Espacio clave para que el huésped conozca dónde descansará durante las 4 noches de su estadía.'
-                  : 'Dedicated space showing where guests rest across their 4-night stay.'}
-              </p>
-            </div>
-            <PendingInlineText text="SECCIÓN PENDIENTE DE FOTOS E INFO REAL" />
-          </div>
-
-          <PendingSectionNotice
-            title="FALTA INFORMACIÓN DEL CLIENTE PARA ESTA SECCIÓN (IMPRESCINDIBLE PARA VENDER HOSPEDAJE)"
-            items={[
-              'Tipos de habitación disponibles (ej. Sencilla, Doble, Suite o Cabaña) y nombre de cada categoría.',
-              '3 a 4 fotos reales con luz de día de cada habitación, baño y vista exterior.',
-              'Capacidad por habitación, tipo de cama y amenidades incluidas (Wi-Fi, agua caliente, balcón, etc.).',
-              'Confirmar si las tarifas de la Experiencia de Conexión varían según acomodación sencilla o doble.',
-            ]}
-          />
-
-          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {[
-              {
-                title: 'Categoría 1 · Ej. Habitación Estándar',
-                detail: 'Falta foto real de habitación + cama + baño y capacidad máxima.',
-              },
-              {
-                title: 'Categoría 2 · Ej. Habitación Doble / Pareja',
-                detail: 'Falta foto real con luz de día + amenidades incluidas.',
-              },
-              {
-                title: 'Categoría 3 · Ej. Suite / Cabaña (si aplica)',
-                detail: 'Falta foto real + diferencia frente a las demás habitaciones.',
-              },
-            ].map((room) => (
-              <div
-                key={room.title}
-                className="flex flex-col justify-between border-2 border-dashed border-[#DC2626]/55 bg-white p-6"
-              >
-                <div>
-                  <div className="flex aspect-[16/10] items-center justify-center border border-dashed border-[#DC2626]/50 bg-[#FEF2F2] p-4 text-center">
-                    <span className="text-xs font-bold uppercase tracking-[0.06em] text-[#B91C1C]">
-                      Espacio reservado para foto real de habitación
-                    </span>
-                  </div>
-                  <h3 className="mt-4 font-serif-editorial text-2xl text-[#111110]">
-                    {room.title}
-                  </h3>
-                  <p className="mt-2 text-xs font-semibold leading-relaxed text-[#B91C1C]">
-                    {room.detail}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ====================================================================
           3. INTERACTIVE STANDALONE ACTIVITIES INDEX (BASALT)
          ==================================================================== */}
       <section className="bg-[#0C0C0B] py-20 text-[#F6F2EA] sm:py-28">
@@ -680,58 +612,6 @@ export function HomeFlagship() {
                 />
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ====================================================================
-          4B. PRUEBA SOCIAL — TESTIMONIOS Y RESEÑAS REALES (CLAVE PARA VENDER)
-         ==================================================================== */}
-      <section className="border-t border-[#111110]/12 bg-white py-20 text-[#111110] sm:py-24">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
-          <div className="flex flex-col gap-4 pb-8 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl">
-              <h2 className="font-serif-editorial text-[34px] font-normal leading-[1.04] tracking-[-0.02em] text-[#111110] sm:text-[48px]">
-                {locale === 'es'
-                  ? 'Opiniones reales de huéspedes'
-                  : 'Real guest reviews'}
-              </h2>
-              <p className="mt-2 text-sm text-[#55534D]">
-                {locale === 'es'
-                  ? 'Las reseñas verificadas son uno de los factores que más aumentan la confianza antes de reservar.'
-                  : 'Verified guest stories build trust before booking.'}
-              </p>
-            </div>
-            <PendingInlineText text="FALTA INFORMACIÓN DEL CLIENTE" />
-          </div>
-
-          <PendingSectionNotice
-            title="FALTA ENTREGAR TESTIMONIOS REALES Y ENLACE DE GOOGLE REVIEWS"
-            items={[
-              'Enviar 3 a 5 comentarios reales de clientes (nombre, ciudad opcional y qué experiencia vivieron en Hotel Amas).',
-              'Compartir el enlace oficial de la ficha de Google Maps / Google Reviews para enlazar la calificación real.',
-              'Opcional: 1 o 2 fotos reales de huéspedes o grupos disfrutando las zonas (con su permiso).',
-            ]}
-          />
-
-          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {[1, 2, 3].map((slot) => (
-              <div
-                key={slot}
-                className="border-2 border-dashed border-[#DC2626]/45 bg-[#FEF2F2]/50 p-6"
-              >
-                <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#B91C1C]">
-                  Testimonio real #{slot} — Pendiente
-                </p>
-                <p className="mt-3 text-sm italic leading-relaxed text-[#7F1D1D]">
-                  &ldquo;Aquí irá el comentario real de un huésped contando su experiencia en los
-                  termales, terapias o los 5 días de estadía.&rdquo;
-                </p>
-                <p className="mt-4 text-xs font-semibold text-[#991B1B]">
-                  — Nombre real del huésped · Experiencia vivida
-                </p>
-              </div>
-            ))}
           </div>
         </div>
       </section>

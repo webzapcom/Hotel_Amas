@@ -713,10 +713,10 @@ export function RetiroConexionView() {
               tone="dark"
               title="FALTA DEFINIR PARA CERRAR VENTAS EN ESTA PÁGINA (SOLO INFO DEL HOTEL)"
               items={[
-                'Tarifa oficial en COP por persona (y si cambia entre habitación sencilla o doble) + tarifas de terapias opcionales (sueros, luz infrarroja extra, masaje adicional).',
+                'Tarifa oficial en COP por persona + tarifas de terapias opcionales (sueros, luz infrarroja extra, masaje adicional).',
                 'Lista oficial de qué debe llevar el huésped (traje de baño, ropa cómoda para yoga y caminatas, abrigo, sandalias antideslizantes, etc.).',
                 'Medios de pago aceptados (Nequi, transferencia Bancolombia, tarjeta, datáfono) y porcentaje de anticipo para confirmar cupo.',
-                'Políticas claras de cancelación, reprogramación, niños, mascotas, parqueadero y habitaciones reales.',
+                'Políticas claras de cancelación, reprogramación, niños, mascotas y parqueadero.',
               ]}
             />
           </div>
